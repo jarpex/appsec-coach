@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --vesper-bg: #101010;
+    --vesper-surface: #161616;
+    --vesper-input: #1c1c1c;
+    --vesper-border: #242424;
+    --vesper-border-strong: #343434;
+    --vesper-fg: #ffffff;
+    --vesper-muted: #a0a0a0;
+    --vesper-dim: #505050;
+    --vesper-accent: #ffc799;
+    --vesper-accent-hover: #ffcfa8;
+    --vesper-mint: #99ffe4;
+    --vesper-coral: #ff8080;
+  }
+
+  html {
+    background-color: var(--vesper-bg);
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background-color: var(--vesper-bg);
+    color: var(--vesper-fg);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    cursor: default;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  button,
+  a,
+  select,
+  label,
+  img,
+  svg {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  a[href],
+  [role="button"]:not([aria-disabled="true"]),
+  label:has(input[type="file"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="search"],
+  textarea {
+    cursor: text;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+.select-text {
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vesper scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #101010;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #343434;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #505050;
+}

@@ -1,0 +1,941 @@
+import { ChevronLeft, ChevronRight, List, RotateCcw, Shuffle, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { CATEGORIES, CATEGORY_MAP, LANGUAGES, type PriorityTier } from '../data/categories'
+import { shuffleFisherYates } from '../lib/exam'
+import { computeLineMatchScore, isDueForReview } from '../lib/srs'
+import { useAppStore } from '../store/useAppStore'
+import type {
+  CategoryId,
+  Difficulty,
+  LanguageId,
+  SelfRating,
+  Snippet,
+} from '../types/domain'
+import { CategoryPicker } from './CategoryPicker'
+import { CodeViewer } from './CodeViewer'
+
+interface PracticeWorkspaceProps {
+  snippets: Snippet[]
+  initialSnippetId?: string | null
+  initialCategoryFilter?: CategoryId | 'all'
+  navigationNonce?: number
+}
+
+type TrackFilter = 'all' | 'short-track' | PriorityTier
+type StatusFilter = 'all' | 'new' | 'due' | 'weak'
+
+const SHORT_TRACK_LANGS = new Set<LanguageId>(['go', 'python', 'php', 'javascript'])
+
+export function PracticeWorkspace({
+  snippets,
+  initialSnippetId,
+  initialCategoryFilter = 'all',
+  navigationNonce = 0,
+}: PracticeWorkspaceProps) {
+  const progress = useAppStore((s) => s.progress)
+  const settings = useAppStore((s) => s.settings)
+  const recordAttempt = useAppStore((s) => s.recordAttempt)
+  const saveNote = useAppStore((s) => s.saveNote)
+
+  const [trackFilter, setTrackFilter] = useState<TrackFilter>('all')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [difficultyFilter, setDifficultyFilter] = useState<Difficulty | 'all'>('all')
+  const [languageFilter, setLanguageFilter] = useState<LanguageId | 'all'>('all')
+  const [categoryFilter, setCategoryFilter] = useState<CategoryId | 'all'>(
+    initialCategoryFilter,
+  )
+  const [shuffledIds, setShuffledIds] = useState<string[] | null>(null)
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const [catalogSearch, setCatalogSearch] = useState('')
+
+  useEffect(() => {
+    setCategoryFilter(initialCategoryFilter)
+    if (navigationNonce > 0) {
+      setTrackFilter('all')
+      setStatusFilter('all')
+      setDifficultyFilter('all')
+      setLanguageFilter('all')
+      setShuffledIds(null)
+    }
+  }, [initialCategoryFilter, navigationNonce])
+
+  const filteredSnippets = useMemo(() => {
+    const base = snippets.filter((s) => {
+      if (languageFilter !== 'all' && s.language !== languageFilter) return false
+      if (categoryFilter !== 'all' && s.category !== categoryFilter) return false
+      if (difficultyFilter !== 'all' && s.difficulty !== difficultyFilter) return false
+
+      const tier = CATEGORY_MAP[s.category]?.priorityTier
+      if (trackFilter === 'short-track') {
+        if (!SHORT_TRACK_LANGS.has(s.language) || tier !== 'P0') return false
+      } else if (trackFilter !== 'all' && tier !== trackFilter) {
+        return false
+      }
+
+      const p = progress[s.id]
+      if (statusFilter === 'new') {
+        if (p && p.attempts > 0) return false
+      } else if (statusFilter === 'due') {
+        if (!p || p.attempts === 0 || !isDueForReview(p)) return false
+      } else if (statusFilter === 'weak') {
+        if (!p || (p.lastRating !== 'missed' && p.lastRating !== 'with_hints')) {
+          return false
+        }
+      }
+
+      return true
+    })
+
+    if (!shuffledIds) return base
+    const order = new Map(shuffledIds.map((id, i) => [id, i]))
+    return [...base].sort(
+      (a, b) => (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+    )
+  }, [
+    snippets,
+    languageFilter,
+    categoryFilter,
+    difficultyFilter,
+    trackFilter,
+    statusFilter,
+    progress,
+    shuffledIds,
+  ])
+
+  const [activeId, setActiveId] = useState<string | null>(
+    initialSnippetId ?? filteredSnippets[0]?.id ?? null,
+  )
+
+  useEffect(() => {
+    if (initialSnippetId) {
+      setActiveId(initialSnippetId)
+    }
+  }, [initialSnippetId])
+
+  useEffect(() => {
+    if (
+      filteredSnippets.length > 0 &&
+      (!activeId || !filteredSnippets.some((s) => s.id === activeId))
+    ) {
+      setActiveId(filteredSnippets[0].id)
+    }
+  }, [filteredSnippets, activeId])
+
+  const activeIndex =
+    filteredSnippets.length === 0
+      ? -1
+      : Math.max(
+          0,
+          filteredSnippets.findIndex((s) => s.id === activeId),
+        )
+  const activeSnippet = activeIndex >= 0 ? filteredSnippets[activeIndex] : null
+
+  const [selectedLines, setSelectedLines] = useState<number[]>([])
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'safe' | ''>('')
+  const [hintsShown, setHintsShown] = useState(0)
+  const [revealed, setRevealed] = useState(false)
+  const [notesDraft, setNotesDraft] = useState('')
+  const [noteSavedFlag, setNoteSavedFlag] = useState(false)
+  const [ratedThisRound, setRatedThisRound] = useState<SelfRating | null>(null)
+
+  useEffect(() => {
+    if (!activeSnippet) return
+    setSelectedLines([])
+    setSelectedCategory('')
+    setHintsShown(0)
+    setRevealed(false)
+    setRatedThisRound(null)
+    setNoteSavedFlag(false)
+    setNotesDraft(progress[activeSnippet.id]?.notes ?? '')
+  }, [activeSnippet?.id])
+
+  const hasActiveFilter =
+    trackFilter !== 'all' ||
+    statusFilter !== 'all' ||
+    difficultyFilter !== 'all' ||
+    languageFilter !== 'all' ||
+    categoryFilter !== 'all' ||
+    shuffledIds !== null
+
+  const resetAllFilters = () => {
+    setTrackFilter('all')
+    setStatusFilter('all')
+    setDifficultyFilter('all')
+    setLanguageFilter('all')
+    setCategoryFilter('all')
+    setShuffledIds(null)
+  }
+
+  const handleShuffle = () => {
+    const ids = shuffleFisherYates(snippets.map((s) => s.id))
+    setShuffledIds(ids)
+    const idOrder = new Map(ids.map((id, i) => [id, i]))
+    const first = [...filteredSnippets].sort(
+      (a, b) => (idOrder.get(a.id) ?? 0) - (idOrder.get(b.id) ?? 0),
+    )[0]
+    if (first) setActiveId(first.id)
+  }
+
+  const handleResetAttempt = () => {
+    setSelectedLines([])
+    setSelectedCategory('')
+    setHintsShown(0)
+    setRevealed(false)
+    setRatedThisRound(null)
+  }
+
+  const handleNext = () => {
+    if (filteredSnippets.length === 0) return
+    const nextIdx = (activeIndex + 1) % filteredSnippets.length
+    setActiveId(filteredSnippets[nextIdx].id)
+  }
+
+  const handlePrev = () => {
+    if (filteredSnippets.length === 0) return
+    const prevIdx =
+      (activeIndex - 1 + filteredSnippets.length) % filteredSnippets.length
+    setActiveId(filteredSnippets[prevIdx].id)
+  }
+
+  const handleRate = (rating: SelfRating) => {
+    if (!activeSnippet || ratedThisRound !== null) return
+    recordAttempt(activeSnippet.id, rating, notesDraft)
+    setRatedThisRound(rating)
+  }
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT')
+      ) {
+        return
+      }
+      if (e.key === '[') {
+        e.preventDefault()
+        handlePrev()
+      } else if (e.key === ']') {
+        e.preventDefault()
+        handleNext()
+      } else if (e.key.toLowerCase() === 'h' && activeSnippet && !revealed) {
+        setHintsShown((h) => Math.min(h + 1, activeSnippet.hints.length))
+      } else if (
+        e.key === 'Enter' &&
+        activeSnippet &&
+        !revealed &&
+        target?.tagName !== 'BUTTON' &&
+        target?.getAttribute('role') !== 'option'
+      ) {
+        e.preventDefault()
+        setRevealed(true)
+      } else if (revealed && activeSnippet && ratedThisRound === null) {
+        if (e.key === '1') handleRate('missed')
+        if (e.key === '2') handleRate('with_hints')
+        if (e.key === '3') handleRate('confident')
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeSnippet, revealed, filteredSnippets, activeIndex, notesDraft, ratedThisRound])
+
+  const catalogItems = useMemo(() => {
+    const q = catalogSearch.trim().toLowerCase()
+    const indexed = filteredSnippets.map((s, idx) => ({ s, idx }))
+    if (!q) return indexed
+    return indexed.filter(({ s }) => {
+      if (settings.hideCategoryInPractice && s.id !== activeSnippet?.id) {
+        return (
+          LANGUAGES[s.language].label.toLowerCase().includes(q) ||
+          s.difficulty.toLowerCase().includes(q)
+        )
+      }
+      return (
+        s.title.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q) ||
+        s.tags.some((t) => t.toLowerCase().includes(q)) ||
+        LANGUAGES[s.language].label.toLowerCase().includes(q)
+      )
+    })
+  }, [filteredSnippets, catalogSearch, settings.hideCategoryInPractice, activeSnippet?.id])
+
+  if (snippets.length === 0) {
+    return (
+      <div className="p-12 text-center text-sm text-[#7E7E7E]">
+        База пуста. Добавьте сниппеты на вкладке «04 База и бэкап».
+      </div>
+    )
+  }
+
+  const lineScore = activeSnippet
+    ? computeLineMatchScore(
+        selectedLines,
+        activeSnippet.vulnerableLines,
+        activeSnippet.isVulnerable,
+      )
+    : 0
+
+  const categoryCorrect = activeSnippet
+    ? activeSnippet.isVulnerable
+      ? selectedCategory === activeSnippet.category
+      : selectedCategory === 'safe'
+    : false
+
+  const isBlindHidden = settings.hideCategoryInPractice && !revealed
+
+  return (
+    <div>
+      {/* Filter Toolbar */}
+      <div
+        role="region"
+        aria-label="Фильтры и навигация по задачам"
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242424] bg-[#101010] px-5 py-2.5"
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Priority Track */}
+          <div
+            role="group"
+            aria-label="Фильтр по приоритету тем"
+            className="flex border border-[#242424] bg-[#141414] text-xs"
+          >
+            {(
+              [
+                ['all', 'Все'],
+                ['short-track', 'Short Track'],
+                ['P0', 'P0'],
+                ['P1', 'P1'],
+                ['P2', 'P2'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={trackFilter === key}
+                onClick={() => setTrackFilter(key)}
+                className={`px-2.5 py-1 transition ${
+                  trackFilter === key
+                    ? 'bg-[#FFC799] font-semibold text-[#101010]'
+                    : 'text-[#A0A0A0] hover:text-[#FFFFFF]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <select
+            aria-label="Фильтр по статусу изучения"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            className="border border-[#242424] bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#EBEBEB] outline-none focus:border-[#FFC799]"
+          >
+            <option value="all">Статус: все</option>
+            <option value="new">Новые</option>
+            <option value="due">Пора повторить (SRS)</option>
+            <option value="weak">Ошибки / с подсказкой</option>
+          </select>
+
+          <select
+            aria-label="Фильтр по уровню сеньорности"
+            value={difficultyFilter}
+            onChange={(e) => setDifficultyFilter(e.target.value as Difficulty | 'all')}
+            className="border border-[#242424] bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#EBEBEB] outline-none focus:border-[#FFC799]"
+          >
+            <option value="all">Уровень: все</option>
+            <option value="junior">Junior</option>
+            <option value="middle">Middle</option>
+            <option value="senior">Senior</option>
+          </select>
+
+          <select
+            aria-label="Фильтр по языку программирования"
+            value={languageFilter}
+            onChange={(e) => setLanguageFilter(e.target.value as LanguageId | 'all')}
+            className="border border-[#242424] bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#EBEBEB] outline-none focus:border-[#FFC799]"
+          >
+            <option value="all">Язык: все</option>
+            {Object.values(LANGUAGES).map((lang) => (
+              <option key={lang.id} value={lang.id}>
+                {lang.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Фильтр по классу уязвимости"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value as CategoryId | 'all')}
+            className="max-w-[185px] border border-[#242424] bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#EBEBEB] outline-none focus:border-[#FFC799]"
+          >
+            <option value="all">Тема: все ({CATEGORIES.length})</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                [{cat.priorityTier}] {cat.shortName}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={resetAllFilters}
+            disabled={!hasActiveFilter}
+            aria-label="Сбросить все фильтры"
+            className="border border-[#343434] bg-[#161616] px-2.5 py-1 text-xs text-[#A0A0A0] transition hover:border-[#FFC799] hover:text-[#FFFFFF] disabled:border-[#242424] disabled:text-[#505050] disabled:opacity-40"
+          >
+            Сбросить
+          </button>
+        </div>
+
+        {/* Navigation & Catalog Controls */}
+        <div className="flex shrink-0 items-center gap-2 font-mono text-xs text-[#7E7E7E] tabular-nums">
+          <span className="min-w-[68px] text-right">
+            {filteredSnippets.length > 0
+              ? `${String(activeIndex + 1).padStart(2, '0')} / ${String(
+                  filteredSnippets.length,
+                ).padStart(2, '0')}`
+              : '00 / 00'}
+          </span>
+
+          <button
+            type="button"
+            onClick={handleShuffle}
+            disabled={filteredSnippets.length < 2}
+            aria-pressed={shuffledIds !== null}
+            aria-label="Перемешать порядок кейсов"
+            title="Перемешать порядок кейсов"
+            className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] transition disabled:opacity-30 ${
+              shuffledIds !== null
+                ? 'border-[#FFC799]/50 bg-[#FFC799]/10 text-[#FFC799]'
+                : 'border-[#242424] bg-[#161616] text-[#A0A0A0] hover:text-[#FFFFFF]'
+            }`}
+          >
+            <Shuffle className="h-3 w-3" />
+            <span className="hidden xl:inline">Перемешать</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCatalogOpen((o) => !o)}
+            disabled={filteredSnippets.length === 0}
+            aria-expanded={catalogOpen}
+            aria-controls="practice-catalog-panel"
+            className={`inline-flex min-w-[104px] items-center justify-center gap-1.5 border px-2.5 py-1 text-[11px] transition disabled:opacity-30 ${
+              catalogOpen
+                ? 'border-[#FFC799] bg-[#1C1C1C] text-[#FFC799]'
+                : 'border-[#242424] bg-[#161616] text-[#EBEBEB] hover:border-[#343434]'
+            }`}
+          >
+            <List className="h-3.5 w-3.5" />
+            <span>Список ({filteredSnippets.length})</span>
+          </button>
+
+          <div className="flex border border-[#242424]">
+            <button
+              type="button"
+              onClick={handlePrev}
+              disabled={filteredSnippets.length === 0}
+              aria-label="Предыдущий кейс"
+              className="border-r border-[#242424] bg-[#161616] p-1.5 text-[#A0A0A0] hover:text-[#FFFFFF] disabled:opacity-30"
+              title="Предыдущий кейс ([)"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={filteredSnippets.length === 0}
+              aria-label="Следующий кейс"
+              className="bg-[#161616] p-1.5 text-[#A0A0A0] hover:text-[#FFFFFF] disabled:opacity-30"
+              title="Следующий кейс (])"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Collapsible Searchable Catalog Drawer */}
+      {catalogOpen && filteredSnippets.length > 0 && (
+        <div
+          id="practice-catalog-panel"
+          className="border-b border-[#242424] bg-[#141414] p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <input
+              type="search"
+              value={catalogSearch}
+              onChange={(e) => setCatalogSearch(e.target.value)}
+              aria-label="Поиск кейса в текущей выборке"
+              placeholder={
+                settings.hideCategoryInPractice
+                  ? 'Поиск по языку или уровню (в слепом режиме названия скрыты)…'
+                  : 'Поиск по названию, ID, тегам или языку…'
+              }
+              className="w-full max-w-md border border-[#242424] bg-[#1C1C1C] px-3 py-1.5 text-xs text-[#FFFFFF] placeholder:text-[#505050] outline-none focus:border-[#FFC799]"
+            />
+            <button
+              type="button"
+              onClick={() => setCatalogOpen(false)}
+              className="text-xs text-[#7E7E7E] hover:text-[#FFFFFF]"
+            >
+              Закрыть список
+            </button>
+          </div>
+
+          <div
+            role="listbox"
+            aria-label="Список отфильтрованных кейсов"
+            className="max-h-64 overflow-y-auto border border-[#242424] bg-[#101010] divide-y divide-[#1D1D1D]"
+          >
+            {catalogItems.length === 0 ? (
+              <div className="px-4 py-6 text-center text-xs text-[#505050]">
+                Совпадений не найдено.
+              </div>
+            ) : (
+              catalogItems.map(({ s, idx }) => {
+                const isActive = s.id === activeSnippet?.id
+                const p = progress[s.id]
+                const statusDot =
+                  p?.lastRating === 'confident'
+                    ? 'bg-[#99FFE4]'
+                    : p?.lastRating === 'missed'
+                      ? 'bg-[#FF8080]'
+                      : p?.lastRating === 'with_hints'
+                        ? 'bg-[#FFC799]'
+                        : 'bg-[#343434]'
+                const hideItemMeta = settings.hideCategoryInPractice && !(isActive && revealed)
+
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      setActiveId(s.id)
+                      setCatalogOpen(false)
+                    }}
+                    className={`flex w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-xs transition ${
+                      isActive
+                        ? 'border-l-2 border-l-[#FFC799] bg-[#1C1C1C] text-[#FFFFFF]'
+                        : 'border-l-2 border-l-transparent text-[#A0A0A0] hover:bg-[#161616] hover:text-[#FFFFFF]'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className={`h-1.5 w-1.5 shrink-0 ${statusDot}`} />
+                      <span className="font-mono text-[11px] text-[#505050] tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span
+                        className={`shrink-0 border px-1.5 py-0.5 font-mono text-[10px] ${
+                          LANGUAGES[s.language].badgeClass
+                        }`}
+                      >
+                        {LANGUAGES[s.language].shortLabel}
+                      </span>
+                      <span className="truncate font-medium">
+                        {hideItemMeta
+                          ? `Кейс #${String(idx + 1).padStart(2, '0')} (название скрыто в слепом режиме)`
+                          : s.title}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-mono text-[10px] uppercase text-[#7E7E7E]">
+                      {s.difficulty}
+                    </span>
+                  </button>
+                )
+              })
+            )}
+          </div>
+        </div>
+      )}
+
+      {!activeSnippet ? (
+        <div className="p-16 text-center text-sm text-[#7E7E7E]">
+          По выбранным фильтрам кейсов нет.{' '}
+          <button
+            type="button"
+            onClick={resetAllFilters}
+            className="text-[#FFC799] underline underline-offset-4"
+          >
+            Сбросить фильтры
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-[#242424]">
+          {/* Left: Code */}
+          <div className="p-5 space-y-4 lg:col-span-7">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <span
+                  className={`border px-2 py-0.5 font-semibold tracking-wider ${
+                    LANGUAGES[activeSnippet.language].badgeClass
+                  }`}
+                >
+                  {LANGUAGES[activeSnippet.language].shortLabel}
+                </span>
+                <span className="border border-[#242424] bg-[#141414] px-2 py-0.5 uppercase text-[#A0A0A0]">
+                  {activeSnippet.difficulty}
+                </span>
+                {!isBlindHidden && (
+                  <span className="border border-[#343434] bg-[#1C1C1C] px-2 py-0.5 text-[#FFC799]">
+                    {activeSnippet.isVulnerable
+                      ? CATEGORY_MAP[activeSnippet.category]?.shortName
+                      : 'БЕЗОПАСНЫЙ КОД'}
+                  </span>
+                )}
+              </div>
+              {!isBlindHidden && (
+                <span className="font-mono text-[11px] text-[#505050]">
+                  {activeSnippet.id}
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-xl font-semibold tracking-tight text-[#FFFFFF]">
+              {isBlindHidden
+                ? `Кейс #${String(activeIndex + 1).padStart(2, '0')} · Найдите дефект безопасности (слепой режим)`
+                : activeSnippet.title}
+            </h1>
+
+            <CodeViewer
+              code={activeSnippet.code}
+              language={LANGUAGES[activeSnippet.language].shikiLang}
+              languageLabel={LANGUAGES[activeSnippet.language].shortLabel}
+              interactive
+              selectedLines={selectedLines}
+              onChangeSelectedLines={setSelectedLines}
+              revealedVulnerableLines={activeSnippet.vulnerableLines}
+              showReveal={revealed}
+            />
+          </div>
+
+          {/* Right: Structured Review */}
+          <div className="divide-y divide-[#242424] lg:col-span-5">
+            {/* Step 01: Lines */}
+            <div className="p-5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                  01 · Подозрительные строки
+                </span>
+                <span className="font-mono text-[11px] text-[#505050] tabular-nums">
+                  {selectedLines.length} отм.
+                </span>
+              </div>
+
+              {selectedLines.length === 0 ? (
+                <div className="text-xs text-[#505050]">
+                  Отметьте строки кликом в редакторе или оставьте пустым, если код
+                  безопасен.
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedLines.map((line) => (
+                    <button
+                      key={line}
+                      type="button"
+                      disabled={revealed}
+                      aria-label={`Снять отметку со строки ${line}`}
+                      onClick={() =>
+                        setSelectedLines(selectedLines.filter((l) => l !== line))
+                      }
+                      className="inline-flex items-center gap-1 border border-[#FFC799]/40 bg-[#FFC799]/10 px-2 py-0.5 font-mono text-xs text-[#FFC799] hover:bg-[#FFC799]/20 disabled:opacity-60 tabular-nums"
+                    >
+                      <span>L{line}</span>
+                      {!revealed && <X className="h-3 w-3" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Step 02: Category */}
+            <div className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                  02 · Класс уязвимости
+                </span>
+                {selectedCategory && (
+                  <span className="text-xs font-medium text-[#FFC799]">
+                    {selectedCategory === 'safe'
+                      ? 'Код безопасен'
+                      : CATEGORY_MAP[selectedCategory]?.shortName}
+                  </span>
+                )}
+              </div>
+
+              <CategoryPicker
+                value={selectedCategory}
+                onChange={(val) => {
+                  setSelectedCategory(val)
+                  if (val === 'safe') {
+                    setSelectedLines([])
+                  }
+                }}
+                disabled={revealed}
+              />
+            </div>
+
+            {/* Step 03: Hypothesis, Hints, Submit */}
+            <div className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                  03 · Гипотеза (Root Cause / PoC / Фикс)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveNote(activeSnippet.id, notesDraft)
+                    setNoteSavedFlag(true)
+                    window.setTimeout(() => setNoteSavedFlag(false), 1800)
+                  }}
+                  className="text-[11px] text-[#A0A0A0] underline decoration-[#343434] underline-offset-4 hover:text-[#FFFFFF]"
+                >
+                  {noteSavedFlag ? 'Сохранено' : 'Сохранить заметку'}
+                </button>
+              </div>
+
+              <textarea
+                rows={3}
+                value={notesDraft}
+                onChange={(e) => setNotesDraft(e.target.value)}
+                aria-label="Заметка с гипотезой и исправлением"
+                placeholder="Коротко сформулируйте, как проэксплуатировать и как исправить…"
+                className="w-full border border-[#242424] bg-[#1C1C1C] p-3 text-xs leading-relaxed text-[#FFFFFF] placeholder:text-[#505050] outline-none focus:border-[#FFC799]"
+              />
+
+              {activeSnippet.hints.length > 0 && !revealed && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHintsShown((h) =>
+                          Math.min(h + 1, activeSnippet.hints.length),
+                        )
+                      }
+                      disabled={hintsShown >= activeSnippet.hints.length}
+                      className="text-xs text-[#FFC799] underline decoration-[#FFC799]/40 underline-offset-4 hover:text-[#FFCFA8] disabled:text-[#505050] disabled:no-underline"
+                    >
+                      Подсказка ({hintsShown}/{activeSnippet.hints.length}) · [H]
+                    </button>
+                  </div>
+
+                  {hintsShown > 0 && (
+                    <div
+                      aria-live="polite"
+                      className="border-l-2 border-[#FFC799] bg-[#161616] px-3 py-2 space-y-1.5 text-xs text-[#EBEBEB]"
+                    >
+                      {activeSnippet.hints.slice(0, hintsShown).map((hint, i) => (
+                        <p key={i}>
+                          <span className="font-mono text-[#FFC799]">
+                            0{i + 1}.
+                          </span>{' '}
+                          {hint}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex gap-2 pt-1">
+                {!revealed ? (
+                  <button
+                    type="button"
+                    onClick={() => setRevealed(true)}
+                    className="w-full bg-[#FFC799] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#101010] transition hover:bg-[#FFCFA8]"
+                  >
+                    Проверить ответ · [Enter]
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleResetAttempt}
+                      className="inline-flex items-center gap-2 border border-[#343434] bg-[#161616] px-4 py-2 text-xs font-medium text-[#EBEBEB] hover:border-[#505050]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Пройти заново
+                    </button>
+                    {filteredSnippets.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        className="ml-auto inline-flex items-center gap-1.5 bg-[#FFC799] px-4 py-2 text-xs font-semibold text-[#101010] hover:bg-[#FFCFA8]"
+                      >
+                        Следующий кейс →
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Revealed Explanation */}
+            {revealed && (
+              <div
+                aria-live="polite"
+                className="bg-[#141414] divide-y divide-[#242424]"
+              >
+                {/* Verdict */}
+                <div className="p-5 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`font-mono text-xs font-semibold uppercase tracking-wider ${
+                        activeSnippet.isVulnerable
+                          ? 'text-[#FF8080]'
+                          : 'text-[#99FFE4]'
+                      }`}
+                    >
+                      {activeSnippet.isVulnerable
+                        ? CATEGORY_MAP[activeSnippet.category]?.name
+                        : 'Код безопасен'}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 font-mono text-xs tabular-nums">
+                    <span
+                      className={
+                        lineScore >= 0.8
+                          ? 'text-[#99FFE4]'
+                          : lineScore > 0
+                            ? 'text-[#FFC799]'
+                            : 'text-[#FF8080]'
+                      }
+                    >
+                      Строки: {Math.round(lineScore * 100)}%
+                    </span>
+                    <span
+                      className={
+                        selectedCategory === ''
+                          ? 'text-[#FFC799]'
+                          : categoryCorrect
+                            ? 'text-[#99FFE4]'
+                            : 'text-[#FF8080]'
+                      }
+                    >
+                      Класс:{' '}
+                      {selectedCategory === ''
+                        ? 'не выбран'
+                        : categoryCorrect
+                          ? 'верно'
+                          : 'ошибка'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Root Cause & Exploitation */}
+                <div className="p-5 space-y-4 text-xs leading-relaxed text-[#EBEBEB]">
+                  <div>
+                    <div className="mb-1 font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                      Причина (Root Cause)
+                    </div>
+                    <p>{activeSnippet.explanation.rootCause}</p>
+                  </div>
+
+                  <div>
+                    <div className="mb-1 font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                      Эксплуатация / PoC
+                    </div>
+                    <p>{activeSnippet.explanation.exploitation}</p>
+                  </div>
+
+                  <div>
+                    <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#99FFE4]">
+                      Исправление
+                    </div>
+                    <CodeViewer
+                      code={activeSnippet.explanation.fixCode}
+                      language={LANGUAGES[activeSnippet.language].shikiLang}
+                    />
+                    <p className="mt-2 text-[#A0A0A0]">
+                      {activeSnippet.explanation.fixNotes}
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#FFC799]">
+                      Что проговорить интервьюеру
+                    </div>
+                    <ol className="space-y-1.5">
+                      {activeSnippet.explanation.interviewChecklist.map(
+                        (item, i) => (
+                          <li key={i} className="flex items-start gap-2.5">
+                            <span className="font-mono text-[11px] text-[#505050] tabular-nums">
+                              {String(i + 1).padStart(2, '0')}
+                            </span>
+                            <span>{item}</span>
+                          </li>
+                        ),
+                      )}
+                    </ol>
+                  </div>
+                </div>
+
+                {/* SRS Self-Rating */}
+                <div className="p-5 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                      Следующее повторение
+                    </span>
+                    {ratedThisRound && (
+                      <span
+                        role="status"
+                        className="font-mono text-[11px] text-[#99FFE4]"
+                      >
+                        Записано ({ratedThisRound})
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-3 border border-[#242424] divide-x divide-[#242424]">
+                    <button
+                      type="button"
+                      disabled={ratedThisRound !== null}
+                      onClick={() => handleRate('missed')}
+                      className={`px-2 py-2.5 text-xs font-medium transition disabled:cursor-default ${
+                        ratedThisRound === 'missed'
+                          ? 'bg-[#FF8080]/20 text-[#FF8080]'
+                          : 'bg-[#101010] text-[#FF8080] hover:bg-[#1C1C1C] disabled:opacity-40'
+                      }`}
+                    >
+                      Не нашёл <span className="font-mono opacity-50">[1]</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={ratedThisRound !== null}
+                      onClick={() => handleRate('with_hints')}
+                      className={`px-2 py-2.5 text-xs font-medium transition disabled:cursor-default ${
+                        ratedThisRound === 'with_hints'
+                          ? 'bg-[#FFC799]/20 text-[#FFC799]'
+                          : 'bg-[#101010] text-[#FFC799] hover:bg-[#1C1C1C] disabled:opacity-40'
+                      }`}
+                    >
+                      С подсказкой <span className="font-mono opacity-50">[2]</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={ratedThisRound !== null}
+                      onClick={() => handleRate('confident')}
+                      className={`px-2 py-2.5 text-xs font-medium transition disabled:cursor-default ${
+                        ratedThisRound === 'confident'
+                          ? 'bg-[#99FFE4]/20 text-[#99FFE4]'
+                          : 'bg-[#101010] text-[#99FFE4] hover:bg-[#1C1C1C] disabled:opacity-40'
+                      }`}
+                    >
+                      Уверенно <span className="font-mono opacity-50">[3]</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
