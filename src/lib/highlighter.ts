@@ -1,26 +1,30 @@
-import { createHighlighter, type Highlighter, type ThemedToken } from 'shiki'
+import type { Highlighter, ThemedToken } from 'shiki'
 
 let highlighterPromise: Promise<Highlighter> | null = null
 
 export function getHighlighter(): Promise<Highlighter> {
   if (!highlighterPromise) {
-    highlighterPromise = createHighlighter({
-      themes: ['vesper'],
-      langs: [
-        'go',
-        'php',
-        'java',
-        'javascript',
-        'typescript',
-        'python',
-        'rust',
-        'csharp',
-        'kotlin',
-        'swift',
-        'c',
-        'cpp',
-      ],
-    })
+    // Dynamic import keeps Shiki (and its language grammars) out of the initial
+    // bundle; it is fetched on first highlight and then cached by the browser.
+    highlighterPromise = import('shiki').then(({ createHighlighter }) =>
+      createHighlighter({
+        themes: ['vesper'],
+        langs: [
+          'go',
+          'php',
+          'java',
+          'javascript',
+          'typescript',
+          'python',
+          'rust',
+          'csharp',
+          'kotlin',
+          'swift',
+          'c',
+          'cpp',
+        ],
+      }),
+    )
   }
   return highlighterPromise
 }

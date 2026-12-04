@@ -1,11 +1,32 @@
-import { useMemo, useState } from 'react'
-import { DataManagerView } from './components/DataManagerView'
-import { DashboardView } from './components/DashboardView'
-import { MockInterviewView } from './components/MockInterviewView'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { PracticeWorkspace } from './components/PracticeWorkspace'
 import { SAFE_EXAM_SNIPPETS, STARTER_SNIPPETS } from './data/sampleSnippets'
 import { useAppStore } from './store/useAppStore'
 import type { CategoryId } from './types/domain'
+
+// Heavy, non-default tabs are code-split: Shiki grammars and the exam engine are
+// fetched only when the user opens those tabs.
+const DashboardView = lazy(() =>
+  import('./components/DashboardView').then((m) => ({
+    default: m.DashboardView,
+  })),
+)
+const MockInterviewView = lazy(() =>
+  import('./components/MockInterviewView').then((m) => ({
+    default: m.MockInterviewView,
+  })),
+)
+const DataManagerView = lazy(() =>
+  import('./components/DataManagerView').then((m) => ({
+    default: m.DataManagerView,
+  })),
+)
+
+function PanelFallback() {
+  return (
+    <div className="p-12 text-center text-sm text-dim">Загрузка…</div>
+  )
+}
 
 type TabId = 'practice' | 'dashboard' | 'mock' | 'data'
 
@@ -150,15 +171,17 @@ export function App() {
               role="tabpanel"
               aria-labelledby="tab-dashboard"
             >
-              <DashboardView
-                snippets={allSnippets}
-                onStartPractice={(cat = 'all') => {
-                  setPracticeCategory(cat)
-                  setPracticeNavNonce((n) => n + 1)
-                  setTab('practice')
-                }}
-                onStartMock={() => setTab('mock')}
-              />
+              <Suspense fallback={<PanelFallback />}>
+                <DashboardView
+                  snippets={allSnippets}
+                  onStartPractice={(cat = 'all') => {
+                    setPracticeCategory(cat)
+                    setPracticeNavNonce((n) => n + 1)
+                    setTab('practice')
+                  }}
+                  onStartMock={() => setTab('mock')}
+                />
+              </Suspense>
             </div>
           )}
           <div
@@ -167,14 +190,18 @@ export function App() {
             aria-labelledby="tab-mock"
             hidden={tab !== 'mock'}
           >
-            <MockInterviewView
-              snippets={examSnippets}
-              onRunningChange={setExamRunning}
-            />
+            <Suspense fallback={<PanelFallback />}>
+              <MockInterviewView
+                snippets={examSnippets}
+                onRunningChange={setExamRunning}
+              />
+            </Suspense>
           </div>
           {tab === 'data' && (
             <div id="panel-data" role="tabpanel" aria-labelledby="tab-data">
-              <DataManagerView />
+              <Suspense fallback={<PanelFallback />}>
+                <DataManagerView />
+              </Suspense>
             </div>
           )}
         </main>
