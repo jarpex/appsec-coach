@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CATEGORIES, CATEGORY_MAP, LANGUAGES } from '../data/categories'
+import { CATEGORIES, LANGUAGES } from '../data/categories'
+import { localizeCategory, useT } from '../i18n'
 import { buildExamSession, filterExamPool, type ExamPreset } from '../lib/exam'
 import { computeLineMatchScore } from '../lib/srs'
 import { useAppStore } from '../store/useAppStore'
@@ -28,6 +29,7 @@ export function MockInterviewView({
   snippets,
   onRunningChange,
 }: MockInterviewViewProps) {
+  const { t, locale } = useT()
   const addMockResult = useAppStore((s) => s.addMockResult)
   const mockHistory = useAppStore((s) => s.mockHistory)
 
@@ -54,6 +56,15 @@ export function MockInterviewView({
     () => new Map(snippets.map((s) => [s.id, s])),
     [snippets],
   )
+
+  const localizedCategoryMap = useMemo(() => {
+    const map: Record<string, { shortName: string; name: string }> = {}
+    for (const cat of CATEGORIES) {
+      const lc = localizeCategory(cat, locale)
+      map[cat.id] = { shortName: lc.shortName, name: lc.name }
+    }
+    return map
+  }, [locale])
 
   const currentSnippet = sessionSnippets[currentIdx] ?? null
 
@@ -248,25 +259,23 @@ export function MockInterviewView({
         <div className="p-6 space-y-6 lg:col-span-7">
           <div>
             <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-              Режим проверки без подсказок
+              {t.mock.noHintsMode}
             </div>
             <h1 className="mt-1 text-xl font-semibold tracking-tight text-fg">
-              Симуляция AppSec-собеседования
+              {t.mock.simTitle}
             </h1>
             <p className="mt-1.5 text-xs leading-relaxed text-muted">
-              Таймер на всю сессию, свободное переключение между задачами до
-              сдачи, итоговый разбор открывается после завершения. Названия
-              задач скрыты во время прохождения.
+              {t.mock.simDesc}
             </p>
           </div>
 
           <div className="space-y-2.5">
             <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-              01 · Профиль сессии
+              01 · {t.mock.profileLabel}
             </div>
             <div
               role="group"
-              aria-label="Выбор профиля экзаменационной сессии"
+              aria-label={t.mock.profileAria}
               className="grid grid-cols-1 border border-line divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0"
             >
               <button
@@ -285,12 +294,12 @@ export function MockInterviewView({
                   </span>
                   {preset === 'short-track' && (
                     <span className="font-mono text-[10px] uppercase text-accent">
-                      Выбран
+                      
                     </span>
                   )}
                 </div>
                 <p className="mt-1 text-xs text-dim">
-                  80% Go/Python + 20% PHP/JS · темы P0 и P1 без редких стеков.
+                  {t.mock.shortTrackDesc}
                 </p>
               </button>
 
@@ -310,12 +319,12 @@ export function MockInterviewView({
                   </span>
                   {preset === 'go-python-p0' && (
                     <span className="font-mono text-[10px] uppercase text-accent">
-                      Выбран
+                      
                     </span>
                   )}
                 </div>
                 <p className="mt-1 text-xs text-dim">
-                  Только Go и Python по обязательным P0-темам и GenAI Security.
+                  {t.mock.goPythonDesc}
                 </p>
               </button>
 
@@ -335,12 +344,12 @@ export function MockInterviewView({
                   </span>
                   {preset === 'all-mix' && (
                     <span className="font-mono text-[10px] uppercase text-accent">
-                      Выбран
+                      
                     </span>
                   )}
                 </div>
                 <p className="mt-1 text-xs text-dim">
-                  Случайная выборка по всем языкам и {CATEGORIES.length} категориям.
+                  {t.mock.fullMixDesc} {CATEGORIES.length} {t.mock.categoriesWord}.
                 </p>
               </button>
             </div>
@@ -352,7 +361,7 @@ export function MockInterviewView({
                 htmlFor="exam-minutes-input"
                 className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-dim"
               >
-                02 · Лимит (5–60 мин)
+                02 · {t.mock.limitLabel}
               </label>
               <input
                 id="exam-minutes-input"
@@ -371,7 +380,7 @@ export function MockInterviewView({
                 htmlFor="exam-question-limit"
                 className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-dim"
               >
-                03 · Задач (макс.)
+                03 · {t.mock.tasksLabel}
               </label>
               <select
                 id="exam-question-limit"
@@ -379,11 +388,11 @@ export function MockInterviewView({
                 onChange={(e) => setQuestionLimit(Number(e.target.value))}
                 className="w-full border border-line bg-input px-3 py-2 font-mono text-sm text-fg outline-none focus:border-accent"
               >
-                <option value={3}>3 задачи</option>
-                <option value={5}>5 задач</option>
-                <option value={10}>10 задач</option>
-                <option value={15}>15 задач</option>
-                <option value={20}>20 задач</option>
+                <option value={3}>3 {t.mock.tasksWord}</option>
+                <option value={5}>5 {t.mock.tasksWord}</option>
+                <option value={10}>10 {t.mock.tasksWord}</option>
+                <option value={15}>15 {t.mock.tasksWord}</option>
+                <option value={20}>20 {t.mock.tasksWord}</option>
               </select>
             </div>
 
@@ -392,7 +401,7 @@ export function MockInterviewView({
                 htmlFor="exam-safe-ratio"
                 className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-dim"
               >
-                04 · Безопасные двойники
+                04 · {t.mock.safeCounterpartsLabel}
               </label>
               <select
                 id="exam-safe-ratio"
@@ -400,16 +409,16 @@ export function MockInterviewView({
                 onChange={(e) => setSafeRatio(Number(e.target.value))}
                 className="w-full border border-line bg-input px-3 py-2 font-mono text-sm text-fg outline-none focus:border-accent"
               >
-                <option value={0}>0% (только с багами)</option>
-                <option value={0.2}>~20% (рекомендуется)</option>
-                <option value={0.3}>~30% (сложный фильтр)</option>
+                <option value={0}>0% ({t.mock.safe0})</option>
+                <option value={0.2}>~20% ({t.mock.safe20})</option>
+                <option value={0.3}>~30% ({t.mock.safe30})</option>
               </select>
             </div>
           </div>
 
           <div className="font-mono text-xs text-dim tabular-nums">
-            В пуле: {poolStats.total} кейсов ({poolStats.vulnerable} уязвимых +{' '}
-            {poolStats.safe} безопасных двойников)
+            {t.mock.poolLabel} {poolStats.total} {t.mock.casesWord} ({poolStats.vulnerable} {t.mock.vulnerableWord} +{' '}
+            {poolStats.safe} {t.mock.safeWord})
           </div>
 
           <button
@@ -418,19 +427,19 @@ export function MockInterviewView({
             disabled={candidatePool.length === 0}
             className="bg-accent px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-canvas transition hover:bg-accent-hover disabled:opacity-40"
           >
-            Начать экзамен →
+            {t.mock.startExam}
           </button>
         </div>
 
         {/* History Right */}
         <div className="lg:col-span-5">
           <div className="border-b border-line bg-surface-2 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-dim tabular-nums">
-            Журнал попыток ({mockHistory.length}) · клик для разбора
+            {t.mock.historyTitle} ({mockHistory.length}) · {t.mock.historyHint}
           </div>
 
           {mockHistory.length === 0 ? (
             <div className="p-8 text-xs text-faint">
-              Завершённых экзаменов пока нет. Результаты сохраняются в localStorage.
+              {t.mock.noExams}
             </div>
           ) : (
             <div className="max-h-[520px] overflow-y-auto divide-y divide-line">
@@ -446,7 +455,7 @@ export function MockInterviewView({
                     key={item.id}
                     type="button"
                     onClick={() => openHistoryResult(item)}
-                    aria-label={`Открыть разбор экзамена ${item.presetName} от ${new Date(item.createdAt).toLocaleDateString('ru-RU')}`}
+                    aria-label={`${t.mock.openResultAria} ${item.presetName} ${t.mock.fromWord} ${new Date(item.createdAt).toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US')}`}
                     className="grid w-full grid-cols-12 items-center px-5 py-3 text-left text-xs tabular-nums transition hover:bg-surface"
                   >
                     <div className="col-span-5">
@@ -454,7 +463,7 @@ export function MockInterviewView({
                         {item.presetName}
                       </div>
                       <div className="font-mono text-[11px] text-faint">
-                        {new Date(item.createdAt).toLocaleDateString('ru-RU')}
+                        {new Date(item.createdAt).toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US')}
                       </div>
                     </div>
                     <div className="col-span-3 font-mono text-mint">
@@ -490,7 +499,7 @@ export function MockInterviewView({
           <div className="flex flex-wrap items-center gap-3">
             <div
               role="group"
-              aria-label="Переключение между задачами экзамена"
+              aria-label={t.mock.taskSwitchAria}
               className="flex flex-wrap border border-line divide-x divide-line"
             >
               {sessionSnippets.map((s, idx) => {
@@ -504,7 +513,7 @@ export function MockInterviewView({
                     key={s.id}
                     type="button"
                     aria-current={isCur ? 'step' : undefined}
-                    aria-label={`Задача ${idx + 1}${touched ? ' (есть ответ)' : ''}`}
+                    aria-label={`${t.mock.taskAria} ${idx + 1}${touched ? ` (${t.mock.hasAnswer})` : ''}`}
                     onClick={() => jumpToTask(idx)}
                     className={`flex items-center gap-1.5 px-3 py-1 font-mono text-xs tabular-nums transition ${
                       isCur
@@ -528,9 +537,9 @@ export function MockInterviewView({
               {LANGUAGES[currentSnippet.language].shortLabel}
             </span>
             <span className="text-sm font-medium text-fg">
-              Задача {String(currentIdx + 1).padStart(2, '0')} ·{' '}
+              {t.mock.taskLabel} {String(currentIdx + 1).padStart(2, '0')} ·{' '}
               <span className="text-muted">
-                Проверьте поток данных (taint flow) от источника до sink
+                {t.mock.taintFlow}
               </span>
             </span>
           </div>
@@ -539,7 +548,7 @@ export function MockInterviewView({
             <span
               role={secondsLeft < 60 ? 'status' : undefined}
               aria-live={secondsLeft < 60 ? 'polite' : undefined}
-              aria-label={`Оставшееся время ${formatTime(secondsLeft)}`}
+              aria-label={`${t.mock.timeLeftAria} ${formatTime(secondsLeft)}`}
               className={`border px-3 py-1 font-mono text-sm font-semibold tabular-nums ${
                 secondsLeft < 60
                   ? 'border-coral bg-coral/10 text-coral'
@@ -553,21 +562,21 @@ export function MockInterviewView({
               confirmEarlyFinish ? (
                 <div className="flex items-center gap-1.5 border border-coral/40 bg-canvas px-2.5 py-1 text-xs">
                   <span className="text-coral">
-                    Не заполнено: {unansweredCount}. Сдать?
+                    {t.mock.unansweredPrompt} {unansweredCount}. {t.mock.submitPrompt}
                   </span>
                   <button
                     type="button"
                     onClick={finishSession}
                     className="font-semibold text-coral underline"
                   >
-                    Да
+                    {t.common.yes}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmEarlyFinish(false)}
                     className="text-muted hover:text-fg"
                   >
-                    Нет
+                    {t.common.no}
                   </button>
                 </div>
               ) : (
@@ -582,7 +591,7 @@ export function MockInterviewView({
                   }}
                   className="border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-soft hover:border-accent"
                 >
-                  Сдать экзамен
+                  {t.mock.submitExam}
                 </button>
               )
             )}
@@ -593,8 +602,8 @@ export function MockInterviewView({
               className="bg-accent px-4 py-1.5 text-xs font-semibold text-canvas hover:bg-accent-hover"
             >
               {currentIdx + 1 < sessionSnippets.length
-                ? 'Следующая →'
-                : 'Завершить экзамен'}
+                ? t.mock.next
+                : t.mock.finishExam}
             </button>
           </div>
         </div>
@@ -624,7 +633,7 @@ export function MockInterviewView({
             <div className="p-5 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
-                  01 · Отмеченные строки
+                  01 · {t.mock.markedLines}
                 </span>
                 {currentAns.selectedLines.length > 0 && (
                   <button
@@ -640,20 +649,20 @@ export function MockInterviewView({
                     }
                     className="text-[11px] text-dim underline decoration-line-strong underline-offset-4 hover:text-fg"
                   >
-                    Снять строки
+                    {t.mock.clearLines}
                   </button>
                 )}
               </div>
               <div className="font-mono text-xs text-accent tabular-nums">
                 {currentAns.selectedLines.length > 0
                   ? currentAns.selectedLines.map((l) => `L${l}`).join(', ')
-                  : 'Не отмечены (оставьте пустым для безопасного кода)'}
+                  : t.mock.notMarked}
               </div>
             </div>
 
             <div className="p-5 space-y-3">
               <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-                02 · Класс уязвимости
+                02 · {t.mock.vulnClass}
               </div>
               <CategoryPicker
                 value={currentAns.selectedCategory ?? ''}
@@ -704,30 +713,30 @@ export function MockInterviewView({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface-2 px-6 py-4">
         <div>
           <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-            {activeResult?.presetName ?? 'Экзамен'} ·{' '}
+            {activeResult?.presetName ?? t.mock.examWord} ·{' '}
             {activeResult
-              ? new Date(activeResult.createdAt).toLocaleString('ru-RU')
+              ? new Date(activeResult.createdAt).toLocaleString(locale === 'ru' ? 'ru-RU' : 'en-US')
               : ''}
           </div>
           <h1 className="mt-0.5 text-lg font-semibold text-fg">
-            Итоги экзамена
+            {t.mock.resultsTitle}
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-5">
           {activeResult && (
             <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
-              <span className="text-mint">Строки: {avgLines}%</span>
+              <span className="text-mint">{t.mock.linesShort} {avgLines}%</span>
               <span className="text-accent">
-                Классы: {catHits}/{summaryItems.length}
+                {t.mock.classesShort} {catHits}/{summaryItems.length}
               </span>
               {safeBreakdown.total > 0 && (
                 <span className="text-fg-soft">
-                  Двойники: {safeBreakdown.correct}/{safeBreakdown.total}
+                  {t.mock.counterpartsShort} {safeBreakdown.correct}/{safeBreakdown.total}
                 </span>
               )}
               <span className="text-dim">
-                Время: {formatTime(activeResult.durationSeconds)}
+                {t.mock.timeShort} {formatTime(activeResult.durationSeconds)}
               </span>
             </div>
           )}
@@ -737,7 +746,7 @@ export function MockInterviewView({
             onClick={() => setPhase('setup')}
             className="border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-fg hover:border-accent"
           >
-            Новый экзамен
+            {t.mock.newExam}
           </button>
         </div>
       </div>
@@ -752,21 +761,20 @@ export function MockInterviewView({
                   key={item.snippetId}
                   className="px-6 py-4 font-mono text-xs text-dim"
                 >
-                  {String(idx + 1).padStart(2, '0')} · Сниппет ({item.snippetId}) был
-                  удалён из базы.
+                  {String(idx + 1).padStart(2, '0')} · {t.mock.snippetDeleted} ({item.snippetId}) {t.mock.wasDeleted}
                 </div>
               )
             }
             const isOpen = expandedSummaryId === snippet.id
             const userCatLabel =
               item.selectedCategory === 'safe'
-                ? 'Код безопасен'
+                ? t.common.safeCode
                 : item.selectedCategory
-                  ? CATEGORY_MAP[item.selectedCategory]?.shortName
-                  : 'Не выбран'
+                  ? localizedCategoryMap[item.selectedCategory]?.shortName
+                  : t.common.notSelected
             const expectedLabel = snippet.isVulnerable
-              ? CATEGORY_MAP[snippet.category]?.shortName
-              : 'Код безопасен'
+              ? localizedCategoryMap[snippet.category]?.shortName
+              : t.common.safeCode
 
             return (
               <div key={snippet.id} className="bg-canvas">
@@ -794,7 +802,7 @@ export function MockInterviewView({
                           : 'text-coral'
                     }`}
                   >
-                    Строки: {Math.round(item.lineMatchScore * 100)}%
+                    {t.mock.linesShort} {Math.round(item.lineMatchScore * 100)}%
                   </span>
                   <span
                     className={`col-span-3 font-mono ${
@@ -816,7 +824,7 @@ export function MockInterviewView({
                     <div className="space-y-3 lg:col-span-7">
                       <div className="flex flex-wrap gap-4 border border-line bg-canvas px-3.5 py-2 font-mono text-[11px] tabular-nums">
                         <span>
-                          <span className="text-dim">Ваш ответ: </span>
+                          <span className="text-dim">{t.mock.userAnswer} </span>
                           <span
                             className={
                               item.categoryCorrect ? 'text-mint' : 'text-coral'
@@ -828,18 +836,18 @@ export function MockInterviewView({
                             (
                             {item.selectedLines.length > 0
                               ? item.selectedLines.map((l) => `L${l}`).join(', ')
-                              : 'строки не отмечены'}
+                              : t.mock.notMarkedLines}
                             )
                           </span>
                         </span>
                         <span>
-                          <span className="text-dim">Эталон: </span>
+                          <span className="text-dim">{t.mock.reference} </span>
                           <span className="text-mint">{expectedLabel}</span>{' '}
                           <span className="text-dim">
                             (
                             {snippet.vulnerableLines.length > 0
                               ? snippet.vulnerableLines.map((l) => `L${l}`).join(', ')
-                              : 'без уязвимых строк'}
+                              : t.mock.noVulnLines}
                             )
                           </span>
                         </span>
@@ -865,13 +873,13 @@ export function MockInterviewView({
                       </div>
                       <div>
                         <div className="mb-1 font-mono text-[11px] uppercase text-dim">
-                          Эксплуатация / PoC
+                          {t.mock.exploitation}
                         </div>
                         <p>{snippet.explanation.exploitation}</p>
                       </div>
                       <div>
                         <div className="mb-1 font-mono text-[11px] uppercase text-mint">
-                          Патч
+                          {t.mock.patch}
                         </div>
                         <CodeViewer
                           code={snippet.explanation.fixCode}
@@ -883,7 +891,7 @@ export function MockInterviewView({
                       </div>
                       <div>
                         <div className="mb-1 font-mono text-[11px] uppercase text-accent">
-                          Что проговорить интервьюеру
+                          {t.mock.checklist}
                         </div>
                         <ol className="space-y-1">
                           {snippet.explanation.interviewChecklist.map((chk, i) => (

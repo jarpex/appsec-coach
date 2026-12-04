@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STARTER_SNIPPETS } from '../data/sampleSnippets'
+import { useLocaleStore } from '../i18n'
 import { MockInterviewView } from './MockInterviewView'
 import { useAppStore } from '../store/useAppStore'
 
@@ -12,6 +13,7 @@ const pool = STARTER_SNIPPETS.slice(0, 6)
 
 function resetStore() {
   useAppStore.setState({ progress: {}, customSnippets: [], mockHistory: [], settings: { hideCategoryInPractice: true } })
+  useLocaleStore.setState({ locale: 'en' })
 }
 
 describe('MockInterviewView timer', () => {
@@ -28,7 +30,7 @@ describe('MockInterviewView timer', () => {
     render(<MockInterviewView snippets={pool} />)
 
     // Start the exam (default 15 min, 5 questions).
-    fireEvent.click(screen.getByRole('button', { name: /начать экзамен/i }))
+    fireEvent.click(screen.getByRole('button', { name: /start exam/i }))
 
     // Advance 30 seconds of session time.
     act(() => {
@@ -36,12 +38,12 @@ describe('MockInterviewView timer', () => {
     })
 
     // Finish via the top-bar button (may prompt if unanswered; confirm if asked).
-    const finishBtn = screen.queryByRole('button', { name: /сдать экзамен/i })
+    const finishBtn = screen.queryByRole('button', { name: /submit exam/i })
     expect(finishBtn).toBeTruthy()
     fireEvent.click(finishBtn!)
 
     // If a confirm prompt appears, accept it.
-    const yes = screen.queryByRole('button', { name: /^да$/i })
+    const yes = screen.queryByRole('button', { name: /^yes$/i })
     if (yes) fireEvent.click(yes)
 
     const history = useAppStore.getState().mockHistory
@@ -55,7 +57,7 @@ describe('MockInterviewView timer', () => {
 
   it('auto-finishes when the deadline reaches zero', () => {
     render(<MockInterviewView snippets={pool} />)
-    fireEvent.click(screen.getByRole('button', { name: /начать экзамен/i }))
+    fireEvent.click(screen.getByRole('button', { name: /start exam/i }))
 
     // Advance past the full 15-minute limit.
     act(() => {

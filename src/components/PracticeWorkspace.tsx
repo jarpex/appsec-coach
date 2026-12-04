@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, List, RotateCcw, Shuffle, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CATEGORIES, CATEGORY_MAP, LANGUAGES, type PriorityTier } from '../data/categories'
+import { localizeCategory, useT } from '../i18n'
 import { shuffleFisherYates } from '../lib/exam'
 import { computeLineMatchScore, isDueForReview } from '../lib/srs'
 import { useAppStore } from '../store/useAppStore'
@@ -32,6 +33,7 @@ export function PracticeWorkspace({
   initialCategoryFilter = 'all',
   navigationNonce = 0,
 }: PracticeWorkspaceProps) {
+  const { t, locale } = useT()
   const progress = useAppStore((s) => s.progress)
   const settings = useAppStore((s) => s.settings)
   const recordAttempt = useAppStore((s) => s.recordAttempt)
@@ -65,6 +67,19 @@ export function PracticeWorkspace({
       setShuffledIds(null)
     }
   }
+
+  const localizedCategories = useMemo(
+    () => CATEGORIES.map((cat) => localizeCategory(cat, locale)),
+    [locale],
+  )
+  const localizedCategoryMap = useMemo(
+    () =>
+      Object.fromEntries(localizedCategories.map((c) => [c.id, c])) as Record<
+        string,
+        (typeof localizedCategories)[number]
+      >,
+    [localizedCategories],
+  )
 
   const filteredSnippets = useMemo(() => {
     const base = snippets.filter((s) => {
@@ -283,7 +298,7 @@ export function PracticeWorkspace({
   if (snippets.length === 0) {
     return (
       <div className="p-12 text-center text-sm text-dim">
-        База пуста. Добавьте сниппеты на вкладке «04 База и бэкап».
+        {t.practice.emptyBase}
       </div>
     )
   }
@@ -309,19 +324,19 @@ export function PracticeWorkspace({
       {/* Filter Toolbar */}
       <div
         role="region"
-        aria-label="Фильтры и навигация по задачам"
+        aria-label={t.practice.suspiciousLines}
         className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas px-5 py-2.5"
       >
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Priority Track */}
           <div
             role="group"
-            aria-label="Фильтр по приоритету тем"
+            aria-label={t.practice.topicAll}
             className="flex border border-line bg-surface-2 text-xs"
           >
             {(
               [
-                ['all', 'Все'],
+                ['all', t.common.all],
                 ['short-track', 'Short Track'],
                 ['P0', 'P0'],
                 ['P1', 'P1'],
@@ -345,36 +360,36 @@ export function PracticeWorkspace({
           </div>
 
           <select
-            aria-label="Фильтр по статусу изучения"
+            aria-label={t.practice.statusAll}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
             className="border border-line bg-input px-2.5 py-1 text-xs text-fg-soft outline-none focus:border-accent"
           >
-            <option value="all">Статус: все</option>
-            <option value="new">Новые</option>
-            <option value="due">Пора повторить (SRS)</option>
-            <option value="weak">Ошибки / с подсказкой</option>
+            <option value="all">{t.practice.statusAll}</option>
+            <option value="new">{t.practice.statusNew}</option>
+            <option value="due">{t.practice.statusDue}</option>
+            <option value="weak">{t.practice.statusWeak}</option>
           </select>
 
           <select
-            aria-label="Фильтр по уровню сеньорности"
+            aria-label={t.practice.levelAll}
             value={difficultyFilter}
             onChange={(e) => setDifficultyFilter(e.target.value as Difficulty | 'all')}
             className="border border-line bg-input px-2.5 py-1 text-xs text-fg-soft outline-none focus:border-accent"
           >
-            <option value="all">Уровень: все</option>
+            <option value="all">{t.practice.levelAll}</option>
             <option value="junior">Junior</option>
             <option value="middle">Middle</option>
             <option value="senior">Senior</option>
           </select>
 
           <select
-            aria-label="Фильтр по языку программирования"
+            aria-label={t.practice.langAll}
             value={languageFilter}
             onChange={(e) => setLanguageFilter(e.target.value as LanguageId | 'all')}
             className="border border-line bg-input px-2.5 py-1 text-xs text-fg-soft outline-none focus:border-accent"
           >
-            <option value="all">Язык: все</option>
+            <option value="all">{t.practice.langAll}</option>
             {Object.values(LANGUAGES).map((lang) => (
               <option key={lang.id} value={lang.id}>
                 {lang.label}
@@ -383,13 +398,13 @@ export function PracticeWorkspace({
           </select>
 
           <select
-            aria-label="Фильтр по классу уязвимости"
+            aria-label={t.practice.topicAll}
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as CategoryId | 'all')}
             className="max-w-[185px] border border-line bg-input px-2.5 py-1 text-xs text-fg-soft outline-none focus:border-accent"
           >
-            <option value="all">Тема: все ({CATEGORIES.length})</option>
-            {CATEGORIES.map((cat) => (
+            <option value="all">{t.practice.topicAll} ({CATEGORIES.length})</option>
+            {localizedCategories.map((cat) => (
               <option key={cat.id} value={cat.id}>
                 [{cat.priorityTier}] {cat.shortName}
               </option>
@@ -400,10 +415,10 @@ export function PracticeWorkspace({
             type="button"
             onClick={resetAllFilters}
             disabled={!hasActiveFilter}
-            aria-label="Сбросить все фильтры"
+            aria-label={t.common.reset}
             className="border border-line-strong bg-surface px-2.5 py-1 text-xs text-muted transition hover:border-accent hover:text-fg disabled:border-line disabled:text-faint disabled:opacity-40"
           >
-            Сбросить
+            {t.common.reset}
           </button>
         </div>
 
@@ -422,8 +437,8 @@ export function PracticeWorkspace({
             onClick={handleShuffle}
             disabled={filteredSnippets.length < 2}
             aria-pressed={shuffledIds !== null}
-            aria-label="Перемешать порядок кейсов"
-            title="Перемешать порядок кейсов"
+            aria-label={t.practice.shuffle}
+            title={t.practice.shuffle}
             className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] transition disabled:opacity-30 ${
               shuffledIds !== null
                 ? 'border-accent/50 bg-accent/10 text-accent'
@@ -431,7 +446,7 @@ export function PracticeWorkspace({
             }`}
           >
             <Shuffle className="h-3 w-3" />
-            <span className="hidden xl:inline">Перемешать</span>
+            <span className="hidden xl:inline">{t.practice.shuffle}</span>
           </button>
 
           <button
@@ -447,7 +462,7 @@ export function PracticeWorkspace({
             }`}
           >
             <List className="h-3.5 w-3.5" />
-            <span>Список ({filteredSnippets.length})</span>
+            <span>{t.practice.list} ({filteredSnippets.length})</span>
           </button>
 
           <div className="flex border border-line">
@@ -455,9 +470,9 @@ export function PracticeWorkspace({
               type="button"
               onClick={handlePrev}
               disabled={filteredSnippets.length === 0}
-              aria-label="Предыдущий кейс"
+              aria-label={t.practice.redo}
               className="border-r border-line bg-surface p-1.5 text-muted hover:text-fg disabled:opacity-30"
-              title="Предыдущий кейс ([)"
+              title="[ ("
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -465,9 +480,9 @@ export function PracticeWorkspace({
               type="button"
               onClick={handleNext}
               disabled={filteredSnippets.length === 0}
-              aria-label="Следующий кейс"
+              aria-label={t.practice.nextCase}
               className="bg-surface p-1.5 text-muted hover:text-fg disabled:opacity-30"
-              title="Следующий кейс (])"
+              title="] )"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -486,11 +501,11 @@ export function PracticeWorkspace({
               type="search"
               value={catalogSearch}
               onChange={(e) => setCatalogSearch(e.target.value)}
-              aria-label="Поиск кейса в текущей выборке"
+              aria-label={t.practice.searchNormal}
               placeholder={
                 settings.hideCategoryInPractice
-                  ? 'Поиск по языку или уровню (в слепом режиме названия скрыты)…'
-                  : 'Поиск по названию, ID, тегам или языку…'
+                  ? t.practice.searchBlind
+                  : t.practice.searchNormal
               }
               className="w-full max-w-md border border-line bg-input px-3 py-1.5 text-xs text-fg placeholder:text-faint outline-none focus:border-accent"
             />
@@ -499,18 +514,18 @@ export function PracticeWorkspace({
               onClick={() => setCatalogOpen(false)}
               className="text-xs text-dim hover:text-fg"
             >
-              Закрыть список
+              {t.practice.closeList}
             </button>
           </div>
 
           <div
             role="listbox"
-            aria-label="Список отфильтрованных кейсов"
+            aria-label={t.practice.list}
             className="max-h-64 overflow-y-auto border border-line bg-canvas divide-y divide-line-faint"
           >
             {catalogItems.length === 0 ? (
               <div className="px-4 py-6 text-center text-xs text-faint">
-                Совпадений не найдено.
+                {t.practice.noMatches}
               </div>
             ) : (
               catalogItems.map(({ s, idx }) => {
@@ -556,7 +571,7 @@ export function PracticeWorkspace({
                       </span>
                       <span className="truncate font-medium">
                         {hideItemMeta
-                          ? `Кейс #${String(idx + 1).padStart(2, '0')} (название скрыто в слепом режиме)`
+                          ? `${t.practice.caseWord} #${String(idx + 1).padStart(2, '0')} (${t.practice.caseHidden})`
                           : s.title}
                       </span>
                     </span>
@@ -573,13 +588,13 @@ export function PracticeWorkspace({
 
       {!activeSnippet ? (
         <div className="p-16 text-center text-sm text-dim">
-          По выбранным фильтрам кейсов нет.{' '}
+          {t.practice.noCases}{' '}
           <button
             type="button"
             onClick={resetAllFilters}
             className="text-accent underline underline-offset-4"
           >
-            Сбросить фильтры
+            {t.practice.resetFilters}
           </button>
         </div>
       ) : (
@@ -601,8 +616,8 @@ export function PracticeWorkspace({
                 {!isBlindHidden && (
                   <span className="border border-line-strong bg-input px-2 py-0.5 text-accent">
                     {activeSnippet.isVulnerable
-                      ? CATEGORY_MAP[activeSnippet.category]?.shortName
-                      : 'БЕЗОПАСНЫЙ КОД'}
+                      ? localizedCategoryMap[activeSnippet.category]?.shortName
+                      : t.common.safeCode.toUpperCase()}
                   </span>
                 )}
               </div>
@@ -615,7 +630,7 @@ export function PracticeWorkspace({
 
             <h1 className="text-xl font-semibold tracking-tight text-fg">
               {isBlindHidden
-                ? `Кейс #${String(activeIndex + 1).padStart(2, '0')} · Найдите дефект безопасности (слепой режим)`
+                ? `${t.practice.caseWord} #${String(activeIndex + 1).padStart(2, '0')} · ${t.practice.caseTitle}`
                 : activeSnippet.title}
             </h1>
 
@@ -637,17 +652,16 @@ export function PracticeWorkspace({
             <div className="p-5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
-                  01 · Подозрительные строки
+                  01 · {t.practice.suspiciousLines}
                 </span>
                 <span className="font-mono text-[11px] text-faint tabular-nums">
-                  {selectedLines.length} отм.
+                  {selectedLines.length} {t.practice.marks}
                 </span>
               </div>
 
               {selectedLines.length === 0 ? (
                 <div className="text-xs text-faint">
-                  Отметьте строки кликом в редакторе или оставьте пустым, если код
-                  безопасен.
+                  {t.practice.markHint}
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
@@ -656,7 +670,7 @@ export function PracticeWorkspace({
                       key={line}
                       type="button"
                       disabled={revealed}
-                      aria-label={`Снять отметку со строки ${line}`}
+                      aria-label={`${t.codeViewer.clearEsc} ${line}`}
                       onClick={() =>
                         setSelectedLines(selectedLines.filter((l) => l !== line))
                       }
@@ -674,13 +688,13 @@ export function PracticeWorkspace({
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
-                  02 · Класс уязвимости
+                  02 · {t.practice.vulnClassLabel}
                 </span>
                 {selectedCategory && (
                   <span className="text-xs font-medium text-accent">
                     {selectedCategory === 'safe'
-                      ? 'Код безопасен'
-                      : CATEGORY_MAP[selectedCategory]?.shortName}
+                      ? t.common.safeCode
+                      : localizedCategoryMap[selectedCategory]?.shortName}
                   </span>
                 )}
               </div>
@@ -701,7 +715,7 @@ export function PracticeWorkspace({
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
-                  03 · Гипотеза (Root Cause / PoC / Фикс)
+                  03 · {t.practice.hypothesis}
                 </span>
                 <button
                   type="button"
@@ -712,7 +726,7 @@ export function PracticeWorkspace({
                   }}
                   className="text-[11px] text-muted underline decoration-line-strong underline-offset-4 hover:text-fg"
                 >
-                  {noteSavedFlag ? 'Сохранено' : 'Сохранить заметку'}
+                  {noteSavedFlag ? t.practice.saved : t.practice.saveNote}
                 </button>
               </div>
 
@@ -720,8 +734,8 @@ export function PracticeWorkspace({
                 rows={3}
                 value={notesDraft}
                 onChange={(e) => setNotesDraft(e.target.value)}
-                aria-label="Заметка с гипотезой и исправлением"
-                placeholder="Коротко сформулируйте, как проэксплуатировать и как исправить…"
+                aria-label={t.practice.hypothesis}
+                placeholder={t.practice.markHint}
                 className="w-full border border-line bg-input p-3 text-xs leading-relaxed text-fg placeholder:text-faint outline-none focus:border-accent"
               />
 
@@ -738,7 +752,7 @@ export function PracticeWorkspace({
                       disabled={hintsShown >= activeSnippet.hints.length}
                       className="text-xs text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover disabled:text-faint disabled:no-underline"
                     >
-                      Подсказка ({hintsShown}/{activeSnippet.hints.length}) · [H]
+                      {t.practice.hint} ({hintsShown}/{activeSnippet.hints.length}) · [H]
                     </button>
                   </div>
 
@@ -767,7 +781,7 @@ export function PracticeWorkspace({
                     onClick={() => setRevealed(true)}
                     className="w-full bg-accent px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-canvas transition hover:bg-accent-hover"
                   >
-                    Проверить ответ · [Enter]
+                    {t.practice.checkAnswer}
                   </button>
                 ) : (
                   <>
@@ -777,7 +791,7 @@ export function PracticeWorkspace({
                       className="inline-flex items-center gap-2 border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-fg-soft hover:border-faint"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
-                      Пройти заново
+                      {t.practice.redo}
                     </button>
                     {filteredSnippets.length > 1 && (
                       <button
@@ -785,7 +799,7 @@ export function PracticeWorkspace({
                         onClick={handleNext}
                         className="ml-auto inline-flex items-center gap-1.5 bg-accent px-4 py-2 text-xs font-semibold text-canvas hover:bg-accent-hover"
                       >
-                        Следующий кейс →
+                        {t.practice.nextCase}
                       </button>
                     )}
                   </>
@@ -810,8 +824,8 @@ export function PracticeWorkspace({
                       }`}
                     >
                       {activeSnippet.isVulnerable
-                        ? CATEGORY_MAP[activeSnippet.category]?.name
-                        : 'Код безопасен'}
+                        ? localizedCategoryMap[activeSnippet.category]?.name
+                        : t.common.safeCode}
                     </span>
                   </div>
 
@@ -825,7 +839,7 @@ export function PracticeWorkspace({
                             : 'text-coral'
                       }
                     >
-                      Строки: {Math.round(lineScore * 100)}%
+                      {t.practice.lineScore} {Math.round(lineScore * 100)}%
                     </span>
                     <span
                       className={
@@ -836,12 +850,12 @@ export function PracticeWorkspace({
                             : 'text-coral'
                       }
                     >
-                      Класс:{' '}
+                      {t.practice.classLabel}{' '}
                       {selectedCategory === ''
-                        ? 'не выбран'
+                        ? t.practice.notChosen
                         : categoryCorrect
-                          ? 'верно'
-                          : 'ошибка'}
+                          ? t.practice.correct
+                          : t.practice.wrong}
                     </span>
                   </div>
                 </div>
@@ -850,21 +864,21 @@ export function PracticeWorkspace({
                 <div className="p-5 space-y-4 text-xs leading-relaxed text-fg-soft">
                   <div>
                     <div className="mb-1 font-mono text-[11px] uppercase tracking-wider text-dim">
-                      Причина (Root Cause)
+                      {t.practice.rootCause}
                     </div>
                     <p>{activeSnippet.explanation.rootCause}</p>
                   </div>
 
                   <div>
                     <div className="mb-1 font-mono text-[11px] uppercase tracking-wider text-dim">
-                      Эксплуатация / PoC
+                      {t.mock.exploitation}
                     </div>
                     <p>{activeSnippet.explanation.exploitation}</p>
                   </div>
 
                   <div>
                     <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-mint">
-                      Исправление
+                      {t.practice.fix}
                     </div>
                     <CodeViewer
                       code={activeSnippet.explanation.fixCode}
@@ -877,7 +891,7 @@ export function PracticeWorkspace({
 
                   <div>
                     <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-accent">
-                      Что проговорить интервьюеру
+                      {t.mock.checklist}
                     </div>
                     <ol className="space-y-1.5">
                       {activeSnippet.explanation.interviewChecklist.map(
@@ -898,14 +912,14 @@ export function PracticeWorkspace({
                 <div className="p-5 space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
-                      Следующее повторение
+                      {t.practice.nextReview}
                     </span>
                     {ratedThisRound && (
                       <span
                         role="status"
                         className="font-mono text-[11px] text-mint"
                       >
-                        Записано ({ratedThisRound})
+                        {t.practice.recorded} ({ratedThisRound})
                       </span>
                     )}
                   </div>
@@ -921,7 +935,7 @@ export function PracticeWorkspace({
                           : 'bg-canvas text-coral hover:bg-input disabled:opacity-40'
                       }`}
                     >
-                      Не нашёл <span className="font-mono opacity-50">[1]</span>
+                      {t.practice.missed} <span className="font-mono opacity-50">[1]</span>
                     </button>
                     <button
                       type="button"
@@ -933,7 +947,7 @@ export function PracticeWorkspace({
                           : 'bg-canvas text-accent hover:bg-input disabled:opacity-40'
                       }`}
                     >
-                      С подсказкой <span className="font-mono opacity-50">[2]</span>
+                      {t.practice.withHints} <span className="font-mono opacity-50">[2]</span>
                     </button>
                     <button
                       type="button"
@@ -945,7 +959,7 @@ export function PracticeWorkspace({
                           : 'bg-canvas text-mint hover:bg-input disabled:opacity-40'
                       }`}
                     >
-                      Уверенно <span className="font-mono opacity-50">[3]</span>
+                      {t.practice.confident} <span className="font-mono opacity-50">[3]</span>
                     </button>
                   </div>
                 </div>
