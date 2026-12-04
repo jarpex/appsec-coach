@@ -223,7 +223,8 @@ export function PracticeWorkspace({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
-      const target = e.target as HTMLElement | null
+      const target =
+        e.target instanceof HTMLElement ? e.target : null
       if (
         target &&
         (target.tagName === 'INPUT' ||
