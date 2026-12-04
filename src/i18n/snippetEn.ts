@@ -12,7 +12,16 @@ export type SnippetEnMap = Record<string, SnippetEnFields>
 // Only categories with a translated file present are listed; the rest fall back
 // to the canonical (Russian) snippet until their translation lands.
 const loaders: Record<string, () => Promise<{ default: SnippetEnMap }>> = {
+  idor: () => import('./en/idor'),
+  ssrf: () => import('./en/ssrf'),
+  sqli: () => import('./en/sqli'),
+  'race-condition': () => import('./en/race'),
+  'path-traversal': () => import('./en/pathTraversal'),
+  'command-injection': () => import('./en/commandInjection'),
+  deserialization: () => import('./en/deserialization'),
+  xss: () => import('./en/xss'),
   xxe: () => import('./en/xxe'),
+  ssti: () => import('./en/ssti'),
   'prototype-pollution': () => import('./en/prototypePollution'),
 }
 
