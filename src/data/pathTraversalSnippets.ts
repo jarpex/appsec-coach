@@ -210,7 +210,7 @@ if !strings.HasPrefix(targetPath, cleanDest) {
     difficulty: 'senior',
     tags: ['go', 'archive/tar', 'symlink'],
     isVulnerable: true,
-    vulnerableLines: [32, 33],
+    vulnerableLines: [35, 36],
     code: `package unpacker
 
 import (

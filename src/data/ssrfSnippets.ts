@@ -163,7 +163,7 @@ client := &http.Client{
     difficulty: 'senior',
     tags: ['p0-track', 'net/http', 'dialcontext'],
     isVulnerable: true,
-    vulnerableLines: [20, 21, 28],
+    vulnerableLines: [21, 22, 29],
     code: `package webhook
 
 import (
@@ -555,7 +555,7 @@ export async function testWebhookEndpoint(req: Request, res: Response) {
     difficulty: 'senior',
     tags: ['typescript', 'nodejs', 'fetch', 'ipv6'],
     isVulnerable: true,
-    vulnerableLines: [22, 23, 27],
+    vulnerableLines: [23, 24, 28],
     code: `import dns from 'node:dns/promises';
 import net from 'node:net';
 
@@ -675,7 +675,7 @@ page.on('request', (req) => {
     difficulty: 'junior',
     tags: ['java', 'spring-boot', 'resttemplate'],
     isVulnerable: true,
-    vulnerableLines: [16, 20],
+    vulnerableLines: [17, 21],
     code: `package com.marketplace.media;
 
 import java.net.URI;
@@ -732,7 +732,7 @@ if (!"https".equalsIgnoreCase(uri.getScheme())
     difficulty: 'middle',
     tags: ['java', 'httpclient', 'redirects'],
     isVulnerable: true,
-    vulnerableLines: [12, 18],
+    vulnerableLines: [13, 19, 30],
     code: `package com.marketplace.integrations;
 
 import java.net.InetAddress;

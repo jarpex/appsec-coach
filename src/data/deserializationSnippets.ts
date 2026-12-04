@@ -212,7 +212,7 @@ function importProfileSettings(array $uploadedFile): array
     difficulty: 'junior',
     tags: ['java', 'spring-boot', 'objectinputstream'],
     isVulnerable: true,
-    vulnerableLines: [16, 17],
+    vulnerableLines: [17, 18],
     code: `package com.marketplace.search;
 
 import java.io.InputStream;
@@ -270,7 +270,7 @@ ois.setObjectInputFilter(info ->
     difficulty: 'junior',
     tags: ['java', 'servlet', 'objectinputstream'],
     isVulnerable: true,
-    vulnerableLines: [20, 21],
+    vulnerableLines: [21, 22],
     code: `package com.marketplace.session;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -327,7 +327,7 @@ public class FilterStateParser {
     difficulty: 'senior',
     tags: ['java', 'jackson', 'default-typing'],
     isVulnerable: true,
-    vulnerableLines: [15, 16, 23],
+    vulnerableLines: [16, 17, 24],
     code: `package com.marketplace.events;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -582,7 +582,7 @@ offset = int(state.get("offset", 0))`,
     difficulty: 'middle',
     tags: ['python', 'jsonpickle', 'flask'],
     isVulnerable: true,
-    vulnerableLines: [14],
+    vulnerableLines: [13],
     code: `from flask import Flask, request, jsonify
 import jsonpickle
 

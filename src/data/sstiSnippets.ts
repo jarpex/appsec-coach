@@ -282,7 +282,7 @@ return $template->render(['nickname' => $userNickname, 'points' => $bonusPoints]
     difficulty: 'junior',
     tags: ['php', 'laravel', 'blade', 'rce'],
     isVulnerable: true,
-    vulnerableLines: [16],
+    vulnerableLines: [17],
     code: `<?php
 
 namespace App\\Http\\Controllers\\Api;
@@ -335,7 +335,7 @@ class NotificationPreviewController extends Controller
     difficulty: 'middle',
     tags: ['java', 'freemarker', 'ssti'],
     isVulnerable: true,
-    vulnerableLines: [17, 19],
+    vulnerableLines: [18, 20, 25],
     code: `package com.marketplace.documents;
 
 import freemarker.template.Configuration;
@@ -478,7 +478,7 @@ public class PromoLandingController {
     difficulty: 'junior',
     tags: ['python', 'jinja2', 'fastapi'],
     isVulnerable: true,
-    vulnerableLines: [16],
+    vulnerableLines: [17],
     code: `from fastapi import FastAPI, HTTPException
 from jinja2 import Environment, TemplateError
 from pydantic import BaseModel

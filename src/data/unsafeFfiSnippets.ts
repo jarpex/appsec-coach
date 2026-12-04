@@ -9,7 +9,7 @@ export const UNSAFE_FFI_SNIPPETS: Snippet[] = [
     difficulty: 'middle',
     tags: ['rust', 'unsafe', 'ffi', 'slice', 'null-pointer'],
     isVulnerable: true,
-    vulnerableLines: [13, 14],
+    vulnerableLines: [14, 15],
     code: `use std::slice;
 
 #[repr(C)]
@@ -134,7 +134,7 @@ pub fn load_service_config(dir: &str, filename: &str) -> Result<(), i32> {
     difficulty: 'middle',
     tags: ['rust', 'unsafe', 'ffi', 'allocator', 'vec'],
     isVulnerable: true,
-    vulnerableLines: [14],
+    vulnerableLines: [15],
     code: `use std::os::raw::c_void;
 
 extern "C" {
@@ -201,7 +201,7 @@ pub fn fetch_session_ids() -> Option<Vec<u64>> {
     difficulty: 'junior',
     tags: ['rust', 'unsafe', 'buffer-overflow', 'copy_nonoverlapping'],
     isVulnerable: true,
-    vulnerableLines: [17, 18],
+    vulnerableLines: [18, 19],
     code: `use std::ptr;
 
 pub struct FixedFrame {
@@ -330,7 +330,7 @@ impl TelemetryRing {
     difficulty: 'middle',
     tags: ['rust', 'unsafe', 'ffi', 'maybeuninit', 'uninitialized-memory'],
     isVulnerable: true,
-    vulnerableLines: [13],
+    vulnerableLines: [14],
     code: `use std::mem::MaybeUninit;
 use std::os::raw::c_int;
 
@@ -605,7 +605,7 @@ where
     difficulty: 'middle',
     tags: ['rust', 'unsafe', 'ffi', 'cstr', 'oob-read'],
     isVulnerable: true,
-    vulnerableLines: [15],
+    vulnerableLines: [16],
     code: `use std::ffi::CStr;
 use std::os::raw::c_char;
 
@@ -881,7 +881,7 @@ impl RoutingTable {
     difficulty: 'middle',
     tags: ['rust', 'unsafe', 'ffi', 'enum', 'transmute'],
     isVulnerable: true,
-    vulnerableLines: [12],
+    vulnerableLines: [13],
     code: `use std::mem;
 
 #[repr(u8)]
@@ -941,7 +941,7 @@ pub extern "C" fn handle_auth_code(raw_code: u8) -> bool {
     difficulty: 'middle',
     tags: ['rust', 'unsafe', 'ffi', 'cstring', 'allocator'],
     isVulnerable: true,
-    vulnerableLines: [13],
+    vulnerableLines: [14],
     code: `use std::ffi::CString;
 use std::os::raw::c_char;
 

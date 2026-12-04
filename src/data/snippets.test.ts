@@ -54,4 +54,22 @@ describe('Categories and starter snippets', () => {
       }
     }
   })
+
+  it('ensures vulnerableLines never point to empty, comment-only, or brace-only lines', () => {
+    const violations: string[] = []
+    for (const s of STARTER_SNIPPETS) {
+      const lines = s.code.split('\n')
+      for (const ln of s.vulnerableLines) {
+        const trimmed = (lines[ln - 1] ?? '').trim()
+        if (
+          trimmed === '' ||
+          /^(\/\/|\/\*|\*($|\s)|--(?:\s|$)|<!--|#(?:\s|$))/.test(trimmed) ||
+          /^[{}()[\];,]+$/.test(trimmed)
+        ) {
+          violations.push(`${s.id}:L${ln}="${trimmed}"`)
+        }
+      }
+    }
+    expect(violations).toEqual([])
+  })
 })

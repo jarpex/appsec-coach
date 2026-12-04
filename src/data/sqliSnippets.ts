@@ -586,7 +586,7 @@ Sort sort = Sort.by(direction, safeSort);`,
     difficulty: 'junior',
     tags: ['java', 'hibernate', 'jpql'],
     isVulnerable: true,
-    vulnerableLines: [16, 17],
+    vulnerableLines: [15, 16],
     code: `package com.marketplace.audit;
 
 import jakarta.persistence.EntityManager;
@@ -644,7 +644,7 @@ return entityManager.createQuery(jpql, AuditEvent.class)
     difficulty: 'junior',
     tags: ['java', 'jdbc', 'preparedstatement'],
     isVulnerable: true,
-    vulnerableLines: [19],
+    vulnerableLines: [20],
     code: `package com.marketplace.metrics;
 
 import java.sql.Connection;

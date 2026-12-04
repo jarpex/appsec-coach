@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { useLocaleStore } from '../i18n/locale'
 
 export const LANGUAGE_IDS = [
   'go',
@@ -74,18 +75,23 @@ export const SnippetSchema = z
     explanation: SnippetExplanationSchema,
   })
   .superRefine((snippet, ctx) => {
+    const isEn = useLocaleStore.getState().locale === 'en'
     const lineCount = snippet.code.split('\n').length
     if (snippet.isVulnerable && snippet.vulnerableLines.length === 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Уязвимый сниппет должен содержать хотя бы одну строку в vulnerableLines',
+        message: isEn
+          ? 'A vulnerable snippet must specify at least one line in vulnerableLines'
+          : 'Уязвимый сниппет должен содержать хотя бы одну строку в vulnerableLines',
         path: ['vulnerableLines'],
       })
     }
     if (!snippet.isVulnerable && snippet.vulnerableLines.length > 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Безопасный сниппет (isVulnerable: false) не должен иметь vulnerableLines',
+        message: isEn
+          ? 'A safe snippet (isVulnerable: false) must not have vulnerableLines'
+          : 'Безопасный сниппет (isVulnerable: false) не должен иметь vulnerableLines',
         path: ['vulnerableLines'],
       })
     }
@@ -93,7 +99,9 @@ export const SnippetSchema = z
       if (line > lineCount) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `Номер строки ${line} превышает количество строк в коде (${lineCount})`,
+          message: isEn
+            ? `Line number ${line} exceeds the code line count (${lineCount})`
+            : `Номер строки ${line} превышает количество строк в коде (${lineCount})`,
           path: ['vulnerableLines'],
         })
       }

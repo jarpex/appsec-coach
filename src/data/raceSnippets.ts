@@ -91,7 +91,7 @@ func (s *WalletService) Withdraw(ctx context.Context, userID int64, amount int64
     difficulty: 'middle',
     tags: ['p0-track', 'gorm', 'promo-code'],
     isVulnerable: true,
-    vulnerableLines: [27, 31, 45],
+    vulnerableLines: [29, 33, 48],
     code: `package promo
 
 import (
@@ -580,7 +580,7 @@ if ($upd->rowCount() !== 1) {
     difficulty: 'middle',
     tags: ['java', 'spring-boot', 'jpa', 'lock'],
     isVulnerable: true,
-    vulnerableLines: [32, 39],
+    vulnerableLines: [33, 40, 41],
     code: `package com.marketplace.wallet;
 
 import jakarta.persistence.Entity;
@@ -809,7 +809,7 @@ try (PreparedStatement ins = conn.prepareStatement(
     difficulty: 'middle',
     tags: ['java', 'spring', 'redis', 'quota'],
     isVulnerable: true,
-    vulnerableLines: [18, 25],
+    vulnerableLines: [19, 22, 26],
     code: `package com.marketplace.quota;
 
 import java.time.Duration;

@@ -97,7 +97,7 @@ def request_data_export(request):
     difficulty: 'junior',
     tags: ['python', 'fastapi', 'httpx', 'ssrf', 'p0-track'],
     isVulnerable: true,
-    vulnerableLines: [12, 13],
+    vulnerableLines: [13, 14],
     code: `from urllib.parse import urlparse
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -225,7 +225,7 @@ cur.execute(
     difficulty: 'middle',
     tags: ['python', 'django', 'orm', 'sqli', 'order-by', 'p0-track'],
     isVulnerable: true,
-    vulnerableLines: [6, 7],
+    vulnerableLines: [10, 11],
     code: `from django.db.models.expressions import RawSQL
 from django.http import JsonResponse
 
@@ -322,7 +322,7 @@ db.commit()`,
     difficulty: 'middle',
     tags: ['python', 'redis', 'race-condition', 'toctou', 'p0-track'],
     isVulnerable: true,
-    vulnerableLines: [8, 12],
+    vulnerableLines: [7, 11],
     code: `import redis
 
 r = redis.Redis(host="redis.internal", port=6379, decode_responses=True)

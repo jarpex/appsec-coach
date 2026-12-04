@@ -68,4 +68,31 @@ describe('CodeViewer', () => {
     // no listbox role when not interactive
     expect(screen.queryByRole('listbox')).toBeNull()
   })
+
+  it('resets shift-click anchor when code changes', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <CodeViewer
+        code={'a1\na2\na3'}
+        language="go"
+        interactive
+        selectedLines={[]}
+        onChangeSelectedLines={onChange}
+      />,
+    )
+    fireEvent.click(rows()[0])
+    onChange.mockClear()
+
+    rerender(
+      <CodeViewer
+        code={'b1\nb2\nb3'}
+        language="go"
+        interactive
+        selectedLines={[]}
+        onChangeSelectedLines={onChange}
+      />,
+    )
+    fireEvent.click(rows()[2], { shiftKey: true })
+    expect(onChange).toHaveBeenCalledWith([3])
+  })
 })

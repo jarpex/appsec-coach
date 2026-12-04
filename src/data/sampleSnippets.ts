@@ -35,7 +35,7 @@ const RAW_STARTER_SNIPPETS: Snippet[] = [
     difficulty: 'middle',
     tags: ['p0-track', 'net/http', 'dns-rebinding'],
     isVulnerable: true,
-    vulnerableLines: [17, 18, 22],
+    vulnerableLines: [18, 19, 24, 25],
     code: `package handlers
 
 import (
@@ -114,7 +114,7 @@ client := &http.Client{
     difficulty: 'junior',
     tags: ['p0-track', 'authorization', 'sql'],
     isVulnerable: true,
-    vulnerableLines: [18, 19],
+    vulnerableLines: [26, 27],
     code: `package handlers
 
 import (
@@ -183,7 +183,7 @@ func (h *Handler) GetInvoice(w http.ResponseWriter, r *http.Request) {
     difficulty: 'middle',
     tags: ['p0-track', 'toctou', 'concurrency'],
     isVulnerable: true,
-    vulnerableLines: [13, 14, 21],
+    vulnerableLines: [18, 25, 31],
     code: `package service
 
 import (

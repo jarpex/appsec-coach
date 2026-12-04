@@ -32,6 +32,11 @@ export function CodeViewer({
     lines: ThemedToken[][]
   } | null>(null)
   const [lastClickedLine, setLastClickedLine] = useState<number | null>(null)
+  const [prevCode, setPrevCode] = useState(code)
+  if (code !== prevCode) {
+    setPrevCode(code)
+    setLastClickedLine(null)
+  }
   const [copied, setCopied] = useState(false)
 
   const tokenKey = `${language}\0${code}`

@@ -549,7 +549,7 @@ export const UserManagementToolbar: React.FC<{ currentUser: User; targetUserId: 
     difficulty: 'senior',
     tags: ['python', 'flask', 'nginx', 'bfla', 'path-normalization'],
     isVulnerable: true,
-    vulnerableLines: [2, 17],
+    vulnerableLines: [2, 19, 22],
     code: `# nginx.conf
 location = /api/v1/admin/users {
     allow 10.0.0.0/8;
@@ -877,7 +877,7 @@ if !authorizer.CanCall(claims.Roles, info.FullMethod) {
     difficulty: 'junior',
     tags: ['rust', 'actix-web', 'bfla'],
     isVulnerable: true,
-    vulnerableLines: [10, 17],
+    vulnerableLines: [16, 17],
     code: `use actix_web::{post, web, HttpResponse, Responder};
 use serde::Deserialize;
 

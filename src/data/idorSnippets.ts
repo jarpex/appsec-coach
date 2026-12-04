@@ -9,7 +9,7 @@ export const IDOR_SNIPPETS: Snippet[] = [
     difficulty: 'junior',
     tags: ['p0-track', 'net/http', 'sqlx'],
     isVulnerable: true,
-    vulnerableLines: [34, 37],
+    vulnerableLines: [38, 39],
     code: `package handlers
 
 import (
@@ -175,7 +175,7 @@ if res.RowsAffected == 0 {
     difficulty: 'middle',
     tags: ['p0-track', 'grpc', 'batch'],
     isVulnerable: true,
-    vulnerableLines: [29, 33, 37],
+    vulnerableLines: [31, 35, 39],
     code: `package service
 
 import (
@@ -446,7 +446,7 @@ if (!$job || $job->getStatus() !== 'ready') {
     difficulty: 'middle',
     tags: ['php', 'array_merge'],
     isVulnerable: true,
-    vulnerableLines: [26, 33],
+    vulnerableLines: [25, 32],
     code: `<?php
 
 declare(strict_types=1);
@@ -648,7 +648,7 @@ export class DraftController {
     difficulty: 'middle',
     tags: ['typescript', 'graphql', 'bola'],
     isVulnerable: true,
-    vulnerableLines: [28, 37],
+    vulnerableLines: [30, 39, 40],
     code: `import { GraphQLError } from 'graphql';
 
 interface CancelInput {
@@ -726,7 +726,7 @@ export const resolvers = {
     difficulty: 'middle',
     tags: ['java', 'spring-boot', 'preauthorize'],
     isVulnerable: true,
-    vulnerableLines: [27, 28],
+    vulnerableLines: [26, 27],
     code: `package com.marketplace.notifications;
 
 import org.springframework.http.ResponseEntity;
@@ -787,7 +787,7 @@ public class SavedSearchController {
     difficulty: 'junior',
     tags: ['java', 'spring-boot', 'analytics'],
     isVulnerable: true,
-    vulnerableLines: [31],
+    vulnerableLines: [32],
     code: `package com.marketplace.analytics;
 
 import org.springframework.http.HttpHeaders;

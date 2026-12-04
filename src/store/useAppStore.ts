@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { useLocaleStore } from '../i18n/locale'
 import { computeNextReview } from '../lib/srs'
 import {
   CategoryIdSchema,
@@ -157,8 +158,11 @@ export const useAppStore = create<AppState>()(
           set({ customSnippets: Array.from(existingMap.values()) })
           return { added, updated }
         } catch (err) {
-          const message =
-            err instanceof Error ? err.message : 'Некорректный JSON сниппетов'
+          const fallback =
+            useLocaleStore.getState().locale === 'en'
+              ? 'Invalid snippets JSON'
+              : 'Некорректный JSON сниппетов'
+          const message = err instanceof Error ? err.message : fallback
           return { added: 0, updated: 0, error: message }
         }
       },
@@ -200,10 +204,13 @@ export const useAppStore = create<AppState>()(
           })
           return { ok: true }
         } catch (err) {
+          const fallback =
+            useLocaleStore.getState().locale === 'en'
+              ? 'Failed to parse backup'
+              : 'Не удалось прочитать бэкап'
           return {
             ok: false,
-            error:
-              err instanceof Error ? err.message : 'Не удалось прочитать бэкап',
+            error: err instanceof Error ? err.message : fallback,
           }
         }
       },

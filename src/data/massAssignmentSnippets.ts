@@ -202,7 +202,7 @@ var in UpdateAdvertInput
     difficulty: 'junior',
     tags: ['php', 'laravel', 'eloquent', 'guarded'],
     isVulnerable: true,
-    vulnerableLines: [9, 23],
+    vulnerableLines: [9, 24],
     code: `<?php
 
 namespace App\\Models;
@@ -309,7 +309,7 @@ class AdvertController extends Controller
     difficulty: 'middle',
     tags: ['php', 'symfony', 'doctrine', 'serializer'],
     isVulnerable: true,
-    vulnerableLines: [23, 27],
+    vulnerableLines: [25, 29],
     code: `<?php
 
 namespace App\\Controller\\Api;
@@ -435,7 +435,7 @@ const updatedUser = await prisma.user.update({
     difficulty: 'middle',
     tags: ['typescript', 'nestjs', 'typeorm', 'validationpipe'],
     isVulnerable: true,
-    vulnerableLines: [17, 19],
+    vulnerableLines: [16, 18, 19],
     code: `import { Body, Controller, Patch, Req, UseGuards } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';

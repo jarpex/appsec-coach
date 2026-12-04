@@ -309,7 +309,7 @@ app.post("/api/security/2fa/disable", async (req, res) => {
     difficulty: 'junior',
     tags: ['go', 'csrf', 'http-method', 'account-takeover'],
     isVulnerable: true,
-    vulnerableLines: [8, 20, 21],
+    vulnerableLines: [20, 21],
     code: `package handlers
 
 import (
@@ -467,7 +467,7 @@ safe_headers = {
     difficulty: 'junior',
     tags: ['go', 'slog', 'logging', 'secrets-leak'],
     isVulnerable: true,
-    vulnerableLines: [24],
+    vulnerableLines: [23],
     code: `package auth
 
 import (

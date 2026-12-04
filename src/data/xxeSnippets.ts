@@ -121,7 +121,7 @@ factory.setFeature("http://xml.org/sax/features/external-parameter-entities", fa
     difficulty: 'middle',
     tags: ['java', 'xxe', 'xsd', 'validator'],
     isVulnerable: true,
-    vulnerableLines: [14, 19],
+    vulnerableLines: [15, 20, 21],
     code: `package com.marketplace.billing;
 
 import java.io.StringReader;

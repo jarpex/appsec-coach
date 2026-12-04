@@ -501,7 +501,7 @@ def inspect_model_architecture(repo_id: str) -> dict:
     difficulty: 'middle',
     tags: ['python', 'vllm', 'ssrf', 'missing-auth', 'httpx'],
     isVulnerable: true,
-    vulnerableLines: [3, 10],
+    vulnerableLines: [10],
     code: `import httpx
 
 async def query_vllm(prompt: str, endpoint: str = "http://vllm.internal:8000"):

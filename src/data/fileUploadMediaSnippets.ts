@@ -58,7 +58,7 @@ import io
     difficulty: 'junior',
     tags: ['go', 'file-upload', 'content-type', 'magic-bytes'],
     isVulnerable: true,
-    vulnerableLines: [17, 18, 23],
+    vulnerableLines: [18, 19, 24],
     code: `package media
 
 import (
@@ -290,7 +290,7 @@ func ServeAndUploadLogo(w http.ResponseWriter, r *http.Request) {
     difficulty: 'junior',
     tags: ['python', 'fastapi', 'svg', 'xss', 'xxe'],
     isVulnerable: true,
-    vulnerableLines: [12, 22],
+    vulnerableLines: [12, 23],
     code: `from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -390,7 +390,7 @@ echo json_encode(['badge_url' => '/badges/' . $publicName]);`,
     difficulty: 'junior',
     tags: ['go', 'svg', 'xss', 'file-upload', 'fileserver'],
     isVulnerable: true,
-    vulnerableLines: [12, 21, 26],
+    vulnerableLines: [12, 22, 27],
     code: `package main
 
 import (
@@ -645,7 +645,7 @@ def normalize_image(storage_dir: str, uploaded_name: str, output_name: str):
     difficulty: 'junior',
     tags: ['python', 'fastapi', 'zip-bomb', 'dos', 'zipfile'],
     isVulnerable: true,
-    vulnerableLines: [15],
+    vulnerableLines: [14],
     code: `import io
 import zipfile
 from fastapi import FastAPI, HTTPException, UploadFile
@@ -823,7 +823,7 @@ function extractPluginPackage(string $zipFilePath, string $targetDirectory): voi
     difficulty: 'middle',
     tags: ['python', 'tarfile', 'zip-bomb', 'dos'],
     isVulnerable: true,
-    vulnerableLines: [20],
+    vulnerableLines: [21],
     code: `import os
 import shutil
 import tarfile

@@ -93,7 +93,7 @@ return "https://example.com/reset?token=" . $token;`,
     difficulty: 'junior',
     tags: ['python', 'random', 'prng'],
     isVulnerable: true,
-    vulnerableLines: [1, 6],
+    vulnerableLines: [6],
     code: `import random
 import string
 

@@ -81,7 +81,7 @@ func (a *Authenticator) Middleware(next http.Handler) http.Handler {
     difficulty: 'junior',
     tags: ['go', 'jwt', 'exp'],
     isVulnerable: true,
-    vulnerableLines: [20],
+    vulnerableLines: [19],
     code: `package auth
 
 import (
@@ -583,7 +583,7 @@ public class JwtTokenValidator {
     difficulty: 'middle',
     tags: ['java', 'auth0-jwt', 'alg-confusion', 'alg-none'],
     isVulnerable: true,
-    vulnerableLines: [19, 21, 22],
+    vulnerableLines: [19, 20, 22, 23],
     code: `package com.marketplace.security;
 
 import com.auth0.jwt.JWT;
