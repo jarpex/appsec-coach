@@ -45,13 +45,13 @@ export function App() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#101010] text-[#FFFFFF]">
-      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col border-x border-[#242424]">
+    <div className="min-h-screen bg-canvas text-fg">
+      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col border-x border-line">
         {/* Top Swiss Grid Bar */}
-        <header className="grid grid-cols-1 border-b border-[#242424] bg-[#101010] lg:grid-cols-12 lg:divide-x lg:divide-[#242424]">
+        <header className="grid grid-cols-1 border-b border-line bg-canvas lg:grid-cols-12 lg:divide-x lg:divide-line">
           {/* Brand */}
           <div className="flex items-center justify-between px-5 py-3.5 lg:col-span-3">
-            <div className="text-sm font-semibold tracking-tight text-[#FFFFFF]">
+            <div className="text-sm font-semibold tracking-tight text-fg">
               APPSEC COACH
             </div>
           </div>
@@ -60,7 +60,7 @@ export function App() {
           <nav
             aria-label="Основная навигация"
             role="tablist"
-            className="grid grid-cols-2 divide-x divide-y divide-[#242424] border-t border-[#242424] sm:grid-cols-4 sm:divide-y-0 lg:col-span-6 lg:border-t-0"
+            className="grid grid-cols-2 divide-x divide-y divide-line border-t border-line sm:grid-cols-4 sm:divide-y-0 lg:col-span-6 lg:border-t-0"
           >
             {navItems.map((item) => {
               const active = tab === item.id
@@ -75,13 +75,13 @@ export function App() {
                   onClick={() => setTab(item.id)}
                   className={`relative flex items-center gap-2 px-4 py-3.5 text-left text-xs font-medium transition ${
                     active
-                      ? 'bg-[#161616] text-[#FFFFFF]'
-                      : 'bg-[#101010] text-[#7E7E7E] hover:bg-[#141414] hover:text-[#FFFFFF]'
+                      ? 'bg-surface text-fg'
+                      : 'bg-canvas text-dim hover:bg-surface-2 hover:text-fg'
                   }`}
                 >
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
-                      active ? 'text-[#FFC799]' : 'text-[#505050]'
+                      active ? 'text-accent' : 'text-faint'
                     }`}
                   >
                     {item.num}
@@ -89,13 +89,13 @@ export function App() {
                   <span>{item.label}</span>
                   {item.id === 'mock' && examRunning && (
                     <span
-                      className="ml-auto inline-block h-2 w-2 bg-[#FFC799]"
+                      className="ml-auto inline-block h-2 w-2 bg-accent"
                       title="Идёт экзамен"
                       aria-label="Идёт активная экзаменационная сессия"
                     />
                   )}
                   {active && (
-                    <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#FFC799]" />
+                    <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-accent" />
                   )}
                 </button>
               )
@@ -103,7 +103,7 @@ export function App() {
           </nav>
 
           {/* Settings */}
-          <div className="flex items-center justify-end gap-4 border-t border-[#242424] px-5 py-3 text-xs lg:col-span-3 lg:border-t-0">
+          <div className="flex items-center justify-end gap-4 border-t border-line px-5 py-3 text-xs lg:col-span-3 lg:border-t-0">
             <button
               type="button"
               aria-pressed={settings.hideCategoryInPractice}
@@ -117,13 +117,13 @@ export function App() {
             >
               <span
                 className={`inline-block h-2 w-2 ${
-                  settings.hideCategoryInPractice ? 'bg-[#FFC799]' : 'bg-[#343434]'
+                  settings.hideCategoryInPractice ? 'bg-accent' : 'bg-line-strong'
                 }`}
               />
-              <span className="text-[#A0A0A0] hover:text-[#FFFFFF]">
+              <span className="text-muted hover:text-fg">
                 Слепой режим
               </span>
-              <span className="font-mono text-[11px] text-[#7E7E7E]">
+              <span className="font-mono text-[11px] text-dim">
                 {settings.hideCategoryInPractice ? 'ВКЛ' : 'ВЫКЛ'}
               </span>
             </button>

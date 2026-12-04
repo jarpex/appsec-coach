@@ -264,7 +264,7 @@ export function PracticeWorkspace({
 
   if (snippets.length === 0) {
     return (
-      <div className="p-12 text-center text-sm text-[#7E7E7E]">
+      <div className="p-12 text-center text-sm text-dim">
         База пуста. Добавьте сниппеты на вкладке «04 База и бэкап».
       </div>
     )
@@ -292,14 +292,14 @@ export function PracticeWorkspace({
       <div
         role="region"
         aria-label="Фильтры и навигация по задачам"
-        className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242424] bg-[#101010] px-5 py-2.5"
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas px-5 py-2.5"
       >
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Priority Track */}
           <div
             role="group"
             aria-label="Фильтр по приоритету тем"
-            className="flex border border-[#242424] bg-[#141414] text-xs"
+            className="flex border border-line bg-surface-2 text-xs"
           >
             {(
               [
@@ -317,8 +317,8 @@ export function PracticeWorkspace({
                 onClick={() => setTrackFilter(key)}
                 className={`px-2.5 py-1 transition ${
                   trackFilter === key
-                    ? 'bg-[#FFC799] font-semibold text-[#101010]'
-                    : 'text-[#A0A0A0] hover:text-[#FFFFFF]'
+                    ? 'bg-accent font-semibold text-canvas'
+                    : 'text-muted hover:text-fg'
                 }`}
               >
                 {label}
@@ -330,7 +330,7 @@ export function PracticeWorkspace({
             aria-label="Фильтр по статусу изучения"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className="border border-[#242424] bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#EBEBEB] outline-none focus:border-[#FFC799]"
+            className="border border-line bg-input px-2.5 py-1 text-xs text-fg-soft outline-none focus:border-accent"
           >
             <option value="all">Статус: все</option>
             <option value="new">Новые</option>
@@ -342,7 +342,7 @@ export function PracticeWorkspace({
             aria-label="Фильтр по уровню сеньорности"
             value={difficultyFilter}
             onChange={(e) => setDifficultyFilter(e.target.value as Difficulty | 'all')}
-            className="border border-[#242424] bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#EBEBEB] outline-none focus:border-[#FFC799]"
+            className="border border-line bg-input px-2.5 py-1 text-xs text-fg-soft outline-none focus:border-accent"
           >
             <option value="all">Уровень: все</option>
             <option value="junior">Junior</option>
@@ -354,7 +354,7 @@ export function PracticeWorkspace({
             aria-label="Фильтр по языку программирования"
             value={languageFilter}
             onChange={(e) => setLanguageFilter(e.target.value as LanguageId | 'all')}
-            className="border border-[#242424] bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#EBEBEB] outline-none focus:border-[#FFC799]"
+            className="border border-line bg-input px-2.5 py-1 text-xs text-fg-soft outline-none focus:border-accent"
           >
             <option value="all">Язык: все</option>
             {Object.values(LANGUAGES).map((lang) => (
@@ -368,7 +368,7 @@ export function PracticeWorkspace({
             aria-label="Фильтр по классу уязвимости"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as CategoryId | 'all')}
-            className="max-w-[185px] border border-[#242424] bg-[#1C1C1C] px-2.5 py-1 text-xs text-[#EBEBEB] outline-none focus:border-[#FFC799]"
+            className="max-w-[185px] border border-line bg-input px-2.5 py-1 text-xs text-fg-soft outline-none focus:border-accent"
           >
             <option value="all">Тема: все ({CATEGORIES.length})</option>
             {CATEGORIES.map((cat) => (
@@ -383,14 +383,14 @@ export function PracticeWorkspace({
             onClick={resetAllFilters}
             disabled={!hasActiveFilter}
             aria-label="Сбросить все фильтры"
-            className="border border-[#343434] bg-[#161616] px-2.5 py-1 text-xs text-[#A0A0A0] transition hover:border-[#FFC799] hover:text-[#FFFFFF] disabled:border-[#242424] disabled:text-[#505050] disabled:opacity-40"
+            className="border border-line-strong bg-surface px-2.5 py-1 text-xs text-muted transition hover:border-accent hover:text-fg disabled:border-line disabled:text-faint disabled:opacity-40"
           >
             Сбросить
           </button>
         </div>
 
         {/* Navigation & Catalog Controls */}
-        <div className="flex shrink-0 items-center gap-2 font-mono text-xs text-[#7E7E7E] tabular-nums">
+        <div className="flex shrink-0 items-center gap-2 font-mono text-xs text-dim tabular-nums">
           <span className="min-w-[68px] text-right">
             {filteredSnippets.length > 0
               ? `${String(activeIndex + 1).padStart(2, '0')} / ${String(
@@ -408,8 +408,8 @@ export function PracticeWorkspace({
             title="Перемешать порядок кейсов"
             className={`inline-flex items-center gap-1 border px-2 py-1 text-[11px] transition disabled:opacity-30 ${
               shuffledIds !== null
-                ? 'border-[#FFC799]/50 bg-[#FFC799]/10 text-[#FFC799]'
-                : 'border-[#242424] bg-[#161616] text-[#A0A0A0] hover:text-[#FFFFFF]'
+                ? 'border-accent/50 bg-accent/10 text-accent'
+                : 'border-line bg-surface text-muted hover:text-fg'
             }`}
           >
             <Shuffle className="h-3 w-3" />
@@ -424,21 +424,21 @@ export function PracticeWorkspace({
             aria-controls="practice-catalog-panel"
             className={`inline-flex min-w-[104px] items-center justify-center gap-1.5 border px-2.5 py-1 text-[11px] transition disabled:opacity-30 ${
               catalogOpen
-                ? 'border-[#FFC799] bg-[#1C1C1C] text-[#FFC799]'
-                : 'border-[#242424] bg-[#161616] text-[#EBEBEB] hover:border-[#343434]'
+                ? 'border-accent bg-input text-accent'
+                : 'border-line bg-surface text-fg-soft hover:border-line-strong'
             }`}
           >
             <List className="h-3.5 w-3.5" />
             <span>Список ({filteredSnippets.length})</span>
           </button>
 
-          <div className="flex border border-[#242424]">
+          <div className="flex border border-line">
             <button
               type="button"
               onClick={handlePrev}
               disabled={filteredSnippets.length === 0}
               aria-label="Предыдущий кейс"
-              className="border-r border-[#242424] bg-[#161616] p-1.5 text-[#A0A0A0] hover:text-[#FFFFFF] disabled:opacity-30"
+              className="border-r border-line bg-surface p-1.5 text-muted hover:text-fg disabled:opacity-30"
               title="Предыдущий кейс ([)"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -448,7 +448,7 @@ export function PracticeWorkspace({
               onClick={handleNext}
               disabled={filteredSnippets.length === 0}
               aria-label="Следующий кейс"
-              className="bg-[#161616] p-1.5 text-[#A0A0A0] hover:text-[#FFFFFF] disabled:opacity-30"
+              className="bg-surface p-1.5 text-muted hover:text-fg disabled:opacity-30"
               title="Следующий кейс (])"
             >
               <ChevronRight className="h-3.5 w-3.5" />
@@ -461,7 +461,7 @@ export function PracticeWorkspace({
       {catalogOpen && filteredSnippets.length > 0 && (
         <div
           id="practice-catalog-panel"
-          className="border-b border-[#242424] bg-[#141414] p-4 space-y-3"
+          className="border-b border-line bg-surface-2 p-4 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <input
@@ -474,12 +474,12 @@ export function PracticeWorkspace({
                   ? 'Поиск по языку или уровню (в слепом режиме названия скрыты)…'
                   : 'Поиск по названию, ID, тегам или языку…'
               }
-              className="w-full max-w-md border border-[#242424] bg-[#1C1C1C] px-3 py-1.5 text-xs text-[#FFFFFF] placeholder:text-[#505050] outline-none focus:border-[#FFC799]"
+              className="w-full max-w-md border border-line bg-input px-3 py-1.5 text-xs text-fg placeholder:text-faint outline-none focus:border-accent"
             />
             <button
               type="button"
               onClick={() => setCatalogOpen(false)}
-              className="text-xs text-[#7E7E7E] hover:text-[#FFFFFF]"
+              className="text-xs text-dim hover:text-fg"
             >
               Закрыть список
             </button>
@@ -488,10 +488,10 @@ export function PracticeWorkspace({
           <div
             role="listbox"
             aria-label="Список отфильтрованных кейсов"
-            className="max-h-64 overflow-y-auto border border-[#242424] bg-[#101010] divide-y divide-[#1D1D1D]"
+            className="max-h-64 overflow-y-auto border border-line bg-canvas divide-y divide-line-faint"
           >
             {catalogItems.length === 0 ? (
-              <div className="px-4 py-6 text-center text-xs text-[#505050]">
+              <div className="px-4 py-6 text-center text-xs text-faint">
                 Совпадений не найдено.
               </div>
             ) : (
@@ -500,12 +500,12 @@ export function PracticeWorkspace({
                 const p = progress[s.id]
                 const statusDot =
                   p?.lastRating === 'confident'
-                    ? 'bg-[#99FFE4]'
+                    ? 'bg-mint'
                     : p?.lastRating === 'missed'
-                      ? 'bg-[#FF8080]'
+                      ? 'bg-coral'
                       : p?.lastRating === 'with_hints'
-                        ? 'bg-[#FFC799]'
-                        : 'bg-[#343434]'
+                        ? 'bg-accent'
+                        : 'bg-line-strong'
                 const hideItemMeta = settings.hideCategoryInPractice && !(isActive && revealed)
 
                 return (
@@ -520,13 +520,13 @@ export function PracticeWorkspace({
                     }}
                     className={`flex w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-xs transition ${
                       isActive
-                        ? 'border-l-2 border-l-[#FFC799] bg-[#1C1C1C] text-[#FFFFFF]'
-                        : 'border-l-2 border-l-transparent text-[#A0A0A0] hover:bg-[#161616] hover:text-[#FFFFFF]'
+                        ? 'border-l-2 border-l-accent bg-input text-fg'
+                        : 'border-l-2 border-l-transparent text-muted hover:bg-surface hover:text-fg'
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <span className={`h-1.5 w-1.5 shrink-0 ${statusDot}`} />
-                      <span className="font-mono text-[11px] text-[#505050] tabular-nums">
+                      <span className="font-mono text-[11px] text-faint tabular-nums">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span
@@ -542,7 +542,7 @@ export function PracticeWorkspace({
                           : s.title}
                       </span>
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] uppercase text-[#7E7E7E]">
+                    <span className="shrink-0 font-mono text-[10px] uppercase text-dim">
                       {s.difficulty}
                     </span>
                   </button>
@@ -554,18 +554,18 @@ export function PracticeWorkspace({
       )}
 
       {!activeSnippet ? (
-        <div className="p-16 text-center text-sm text-[#7E7E7E]">
+        <div className="p-16 text-center text-sm text-dim">
           По выбранным фильтрам кейсов нет.{' '}
           <button
             type="button"
             onClick={resetAllFilters}
-            className="text-[#FFC799] underline underline-offset-4"
+            className="text-accent underline underline-offset-4"
           >
             Сбросить фильтры
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-[#242424]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-line">
           {/* Left: Code */}
           <div className="p-5 space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -577,11 +577,11 @@ export function PracticeWorkspace({
                 >
                   {LANGUAGES[activeSnippet.language].shortLabel}
                 </span>
-                <span className="border border-[#242424] bg-[#141414] px-2 py-0.5 uppercase text-[#A0A0A0]">
+                <span className="border border-line bg-surface-2 px-2 py-0.5 uppercase text-muted">
                   {activeSnippet.difficulty}
                 </span>
                 {!isBlindHidden && (
-                  <span className="border border-[#343434] bg-[#1C1C1C] px-2 py-0.5 text-[#FFC799]">
+                  <span className="border border-line-strong bg-input px-2 py-0.5 text-accent">
                     {activeSnippet.isVulnerable
                       ? CATEGORY_MAP[activeSnippet.category]?.shortName
                       : 'БЕЗОПАСНЫЙ КОД'}
@@ -589,13 +589,13 @@ export function PracticeWorkspace({
                 )}
               </div>
               {!isBlindHidden && (
-                <span className="font-mono text-[11px] text-[#505050]">
+                <span className="font-mono text-[11px] text-faint">
                   {activeSnippet.id}
                 </span>
               )}
             </div>
 
-            <h1 className="text-xl font-semibold tracking-tight text-[#FFFFFF]">
+            <h1 className="text-xl font-semibold tracking-tight text-fg">
               {isBlindHidden
                 ? `Кейс #${String(activeIndex + 1).padStart(2, '0')} · Найдите дефект безопасности (слепой режим)`
                 : activeSnippet.title}
@@ -614,20 +614,20 @@ export function PracticeWorkspace({
           </div>
 
           {/* Right: Structured Review */}
-          <div className="divide-y divide-[#242424] lg:col-span-5">
+          <div className="divide-y divide-line lg:col-span-5">
             {/* Step 01: Lines */}
             <div className="p-5 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
                   01 · Подозрительные строки
                 </span>
-                <span className="font-mono text-[11px] text-[#505050] tabular-nums">
+                <span className="font-mono text-[11px] text-faint tabular-nums">
                   {selectedLines.length} отм.
                 </span>
               </div>
 
               {selectedLines.length === 0 ? (
-                <div className="text-xs text-[#505050]">
+                <div className="text-xs text-faint">
                   Отметьте строки кликом в редакторе или оставьте пустым, если код
                   безопасен.
                 </div>
@@ -642,7 +642,7 @@ export function PracticeWorkspace({
                       onClick={() =>
                         setSelectedLines(selectedLines.filter((l) => l !== line))
                       }
-                      className="inline-flex items-center gap-1 border border-[#FFC799]/40 bg-[#FFC799]/10 px-2 py-0.5 font-mono text-xs text-[#FFC799] hover:bg-[#FFC799]/20 disabled:opacity-60 tabular-nums"
+                      className="inline-flex items-center gap-1 border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-xs text-accent hover:bg-accent/20 disabled:opacity-60 tabular-nums"
                     >
                       <span>L{line}</span>
                       {!revealed && <X className="h-3 w-3" />}
@@ -655,11 +655,11 @@ export function PracticeWorkspace({
             {/* Step 02: Category */}
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
                   02 · Класс уязвимости
                 </span>
                 {selectedCategory && (
-                  <span className="text-xs font-medium text-[#FFC799]">
+                  <span className="text-xs font-medium text-accent">
                     {selectedCategory === 'safe'
                       ? 'Код безопасен'
                       : CATEGORY_MAP[selectedCategory]?.shortName}
@@ -682,7 +682,7 @@ export function PracticeWorkspace({
             {/* Step 03: Hypothesis, Hints, Submit */}
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
                   03 · Гипотеза (Root Cause / PoC / Фикс)
                 </span>
                 <button
@@ -692,7 +692,7 @@ export function PracticeWorkspace({
                     setNoteSavedFlag(true)
                     window.setTimeout(() => setNoteSavedFlag(false), 1800)
                   }}
-                  className="text-[11px] text-[#A0A0A0] underline decoration-[#343434] underline-offset-4 hover:text-[#FFFFFF]"
+                  className="text-[11px] text-muted underline decoration-line-strong underline-offset-4 hover:text-fg"
                 >
                   {noteSavedFlag ? 'Сохранено' : 'Сохранить заметку'}
                 </button>
@@ -704,7 +704,7 @@ export function PracticeWorkspace({
                 onChange={(e) => setNotesDraft(e.target.value)}
                 aria-label="Заметка с гипотезой и исправлением"
                 placeholder="Коротко сформулируйте, как проэксплуатировать и как исправить…"
-                className="w-full border border-[#242424] bg-[#1C1C1C] p-3 text-xs leading-relaxed text-[#FFFFFF] placeholder:text-[#505050] outline-none focus:border-[#FFC799]"
+                className="w-full border border-line bg-input p-3 text-xs leading-relaxed text-fg placeholder:text-faint outline-none focus:border-accent"
               />
 
               {activeSnippet.hints.length > 0 && !revealed && (
@@ -718,7 +718,7 @@ export function PracticeWorkspace({
                         )
                       }
                       disabled={hintsShown >= activeSnippet.hints.length}
-                      className="text-xs text-[#FFC799] underline decoration-[#FFC799]/40 underline-offset-4 hover:text-[#FFCFA8] disabled:text-[#505050] disabled:no-underline"
+                      className="text-xs text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover disabled:text-faint disabled:no-underline"
                     >
                       Подсказка ({hintsShown}/{activeSnippet.hints.length}) · [H]
                     </button>
@@ -727,11 +727,11 @@ export function PracticeWorkspace({
                   {hintsShown > 0 && (
                     <div
                       aria-live="polite"
-                      className="border-l-2 border-[#FFC799] bg-[#161616] px-3 py-2 space-y-1.5 text-xs text-[#EBEBEB]"
+                      className="border-l-2 border-accent bg-surface px-3 py-2 space-y-1.5 text-xs text-fg-soft"
                     >
                       {activeSnippet.hints.slice(0, hintsShown).map((hint, i) => (
                         <p key={i}>
-                          <span className="font-mono text-[#FFC799]">
+                          <span className="font-mono text-accent">
                             0{i + 1}.
                           </span>{' '}
                           {hint}
@@ -747,7 +747,7 @@ export function PracticeWorkspace({
                   <button
                     type="button"
                     onClick={() => setRevealed(true)}
-                    className="w-full bg-[#FFC799] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#101010] transition hover:bg-[#FFCFA8]"
+                    className="w-full bg-accent px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-canvas transition hover:bg-accent-hover"
                   >
                     Проверить ответ · [Enter]
                   </button>
@@ -756,7 +756,7 @@ export function PracticeWorkspace({
                     <button
                       type="button"
                       onClick={handleResetAttempt}
-                      className="inline-flex items-center gap-2 border border-[#343434] bg-[#161616] px-4 py-2 text-xs font-medium text-[#EBEBEB] hover:border-[#505050]"
+                      className="inline-flex items-center gap-2 border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-fg-soft hover:border-faint"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Пройти заново
@@ -765,7 +765,7 @@ export function PracticeWorkspace({
                       <button
                         type="button"
                         onClick={handleNext}
-                        className="ml-auto inline-flex items-center gap-1.5 bg-[#FFC799] px-4 py-2 text-xs font-semibold text-[#101010] hover:bg-[#FFCFA8]"
+                        className="ml-auto inline-flex items-center gap-1.5 bg-accent px-4 py-2 text-xs font-semibold text-canvas hover:bg-accent-hover"
                       >
                         Следующий кейс →
                       </button>
@@ -779,7 +779,7 @@ export function PracticeWorkspace({
             {revealed && (
               <div
                 aria-live="polite"
-                className="bg-[#141414] divide-y divide-[#242424]"
+                className="bg-surface-2 divide-y divide-line"
               >
                 {/* Verdict */}
                 <div className="p-5 space-y-2">
@@ -787,8 +787,8 @@ export function PracticeWorkspace({
                     <span
                       className={`font-mono text-xs font-semibold uppercase tracking-wider ${
                         activeSnippet.isVulnerable
-                          ? 'text-[#FF8080]'
-                          : 'text-[#99FFE4]'
+                          ? 'text-coral'
+                          : 'text-mint'
                       }`}
                     >
                       {activeSnippet.isVulnerable
@@ -801,10 +801,10 @@ export function PracticeWorkspace({
                     <span
                       className={
                         lineScore >= 0.8
-                          ? 'text-[#99FFE4]'
+                          ? 'text-mint'
                           : lineScore > 0
-                            ? 'text-[#FFC799]'
-                            : 'text-[#FF8080]'
+                            ? 'text-accent'
+                            : 'text-coral'
                       }
                     >
                       Строки: {Math.round(lineScore * 100)}%
@@ -812,10 +812,10 @@ export function PracticeWorkspace({
                     <span
                       className={
                         selectedCategory === ''
-                          ? 'text-[#FFC799]'
+                          ? 'text-accent'
                           : categoryCorrect
-                            ? 'text-[#99FFE4]'
-                            : 'text-[#FF8080]'
+                            ? 'text-mint'
+                            : 'text-coral'
                       }
                     >
                       Класс:{' '}
@@ -829,43 +829,43 @@ export function PracticeWorkspace({
                 </div>
 
                 {/* Root Cause & Exploitation */}
-                <div className="p-5 space-y-4 text-xs leading-relaxed text-[#EBEBEB]">
+                <div className="p-5 space-y-4 text-xs leading-relaxed text-fg-soft">
                   <div>
-                    <div className="mb-1 font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                    <div className="mb-1 font-mono text-[11px] uppercase tracking-wider text-dim">
                       Причина (Root Cause)
                     </div>
                     <p>{activeSnippet.explanation.rootCause}</p>
                   </div>
 
                   <div>
-                    <div className="mb-1 font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                    <div className="mb-1 font-mono text-[11px] uppercase tracking-wider text-dim">
                       Эксплуатация / PoC
                     </div>
                     <p>{activeSnippet.explanation.exploitation}</p>
                   </div>
 
                   <div>
-                    <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#99FFE4]">
+                    <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-mint">
                       Исправление
                     </div>
                     <CodeViewer
                       code={activeSnippet.explanation.fixCode}
                       language={LANGUAGES[activeSnippet.language].shikiLang}
                     />
-                    <p className="mt-2 text-[#A0A0A0]">
+                    <p className="mt-2 text-muted">
                       {activeSnippet.explanation.fixNotes}
                     </p>
                   </div>
 
                   <div>
-                    <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#FFC799]">
+                    <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-accent">
                       Что проговорить интервьюеру
                     </div>
                     <ol className="space-y-1.5">
                       {activeSnippet.explanation.interviewChecklist.map(
                         (item, i) => (
                           <li key={i} className="flex items-start gap-2.5">
-                            <span className="font-mono text-[11px] text-[#505050] tabular-nums">
+                            <span className="font-mono text-[11px] text-faint tabular-nums">
                               {String(i + 1).padStart(2, '0')}
                             </span>
                             <span>{item}</span>
@@ -879,28 +879,28 @@ export function PracticeWorkspace({
                 {/* SRS Self-Rating */}
                 <div className="p-5 space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
                       Следующее повторение
                     </span>
                     {ratedThisRound && (
                       <span
                         role="status"
-                        className="font-mono text-[11px] text-[#99FFE4]"
+                        className="font-mono text-[11px] text-mint"
                       >
                         Записано ({ratedThisRound})
                       </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-3 border border-[#242424] divide-x divide-[#242424]">
+                  <div className="grid grid-cols-3 border border-line divide-x divide-line">
                     <button
                       type="button"
                       disabled={ratedThisRound !== null}
                       onClick={() => handleRate('missed')}
                       className={`px-2 py-2.5 text-xs font-medium transition disabled:cursor-default ${
                         ratedThisRound === 'missed'
-                          ? 'bg-[#FF8080]/20 text-[#FF8080]'
-                          : 'bg-[#101010] text-[#FF8080] hover:bg-[#1C1C1C] disabled:opacity-40'
+                          ? 'bg-coral/20 text-coral'
+                          : 'bg-canvas text-coral hover:bg-input disabled:opacity-40'
                       }`}
                     >
                       Не нашёл <span className="font-mono opacity-50">[1]</span>
@@ -911,8 +911,8 @@ export function PracticeWorkspace({
                       onClick={() => handleRate('with_hints')}
                       className={`px-2 py-2.5 text-xs font-medium transition disabled:cursor-default ${
                         ratedThisRound === 'with_hints'
-                          ? 'bg-[#FFC799]/20 text-[#FFC799]'
-                          : 'bg-[#101010] text-[#FFC799] hover:bg-[#1C1C1C] disabled:opacity-40'
+                          ? 'bg-accent/20 text-accent'
+                          : 'bg-canvas text-accent hover:bg-input disabled:opacity-40'
                       }`}
                     >
                       С подсказкой <span className="font-mono opacity-50">[2]</span>
@@ -923,8 +923,8 @@ export function PracticeWorkspace({
                       onClick={() => handleRate('confident')}
                       className={`px-2 py-2.5 text-xs font-medium transition disabled:cursor-default ${
                         ratedThisRound === 'confident'
-                          ? 'bg-[#99FFE4]/20 text-[#99FFE4]'
-                          : 'bg-[#101010] text-[#99FFE4] hover:bg-[#1C1C1C] disabled:opacity-40'
+                          ? 'bg-mint/20 text-mint'
+                          : 'bg-canvas text-mint hover:bg-input disabled:opacity-40'
                       }`}
                     >
                       Уверенно <span className="font-mono opacity-50">[3]</span>

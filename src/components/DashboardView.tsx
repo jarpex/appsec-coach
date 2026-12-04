@@ -96,56 +96,56 @@ export function DashboardView({
   return (
     <div>
       {/* 4-column Architectural KPI Strip */}
-      <div className="grid grid-cols-2 border-b border-[#242424] divide-x divide-y divide-[#242424] lg:grid-cols-4 lg:divide-y-0">
+      <div className="grid grid-cols-2 border-b border-line divide-x divide-y divide-line lg:grid-cols-4 lg:divide-y-0">
         <div className="p-5">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
             01 · База сниппетов
           </div>
-          <div className="mt-2 font-mono text-3xl font-semibold text-[#FFFFFF] tabular-nums">
+          <div className="mt-2 font-mono text-3xl font-semibold text-fg tabular-nums">
             {totalSnippets}
           </div>
-          <div className="mt-1 text-xs text-[#7E7E7E] tabular-nums">
+          <div className="mt-1 text-xs text-dim tabular-nums">
             Покрыто {coveredCategories} из {CATEGORIES.length} тем
           </div>
         </div>
 
         <div className="p-5">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
             02 · К повторению
           </div>
-          <div className="mt-2 font-mono text-3xl font-semibold text-[#FFC799] tabular-nums">
+          <div className="mt-2 font-mono text-3xl font-semibold text-accent tabular-nums">
             {dueCount}
           </div>
-          <div className="mt-1 text-xs text-[#7E7E7E]">
+          <div className="mt-1 text-xs text-dim">
             Очередь SRS на сегодня
           </div>
         </div>
 
         <div className="p-5">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
             03 · Изучено уверенно
           </div>
-          <div className="mt-2 font-mono text-3xl font-semibold text-[#99FFE4] tabular-nums">
+          <div className="mt-2 font-mono text-3xl font-semibold text-mint tabular-nums">
             {masteredCount}
           </div>
-          <div className="mt-1 text-xs text-[#7E7E7E] tabular-nums">
+          <div className="mt-1 text-xs text-dim tabular-nums">
             {masteredPct}% от текущей базы
           </div>
         </div>
 
         <div className="flex flex-col justify-between p-5">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
               04 · Экзамены
             </div>
-            <div className="mt-2 font-mono text-3xl font-semibold text-[#FFFFFF] tabular-nums">
+            <div className="mt-2 font-mono text-3xl font-semibold text-fg tabular-nums">
               {mockHistory.length}
             </div>
           </div>
           <button
             type="button"
             onClick={onStartMock}
-            className="mt-1 w-fit text-xs font-medium text-[#FFC799] underline decoration-[#FFC799]/40 underline-offset-4 hover:text-[#FFCFA8]"
+            className="mt-1 w-fit text-xs font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover"
           >
             Начать симуляцию →
           </button>
@@ -153,16 +153,16 @@ export function DashboardView({
       </div>
 
       {/* Registry Header & Filter */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#242424] bg-[#141414] px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface-2 px-5 py-3.5">
         <div>
-          <h1 className="text-base font-semibold tracking-tight text-[#FFFFFF]">
+          <h1 className="text-canvas font-semibold tracking-tight text-fg">
             Реестр тем AppSec-собеседования
           </h1>
-          <p className="mt-0.5 text-xs text-[#7E7E7E]">
+          <p className="mt-0.5 text-xs text-dim">
             {CATEGORIES.length} классов уязвимостей ·{' '}
-            <span className="text-[#FFC799]">P0 SHORT TRACK</span> (Go/Python + PHP/JS),{' '}
-            <span className="text-[#EBEBEB]">P1</span> (вторая очередь),{' '}
-            <span className="text-[#7E7E7E]">P2</span> (дополнительно)
+            <span className="text-accent">P0 SHORT TRACK</span> (Go/Python + PHP/JS),{' '}
+            <span className="text-fg-soft">P1</span> (вторая очередь),{' '}
+            <span className="text-dim">P2</span> (дополнительно)
           </p>
         </div>
 
@@ -170,7 +170,7 @@ export function DashboardView({
           <div
             role="group"
             aria-label="Фильтр тем по приоритету"
-            className="flex border border-[#242424] bg-[#101010] text-xs"
+            className="flex border border-line bg-canvas text-xs"
           >
             {(
               [
@@ -187,8 +187,8 @@ export function DashboardView({
                 onClick={() => setFilter(key)}
                 className={`px-3 py-1.5 transition ${
                   filter === key
-                    ? 'bg-[#242424] font-medium text-[#FFC799]'
-                    : 'text-[#7E7E7E] hover:text-[#FFFFFF]'
+                    ? 'bg-line font-medium text-accent'
+                    : 'text-dim hover:text-fg'
                 }`}
               >
                 {label}
@@ -206,18 +206,18 @@ export function DashboardView({
               window.setTimeout(() => setCopied(false), 1800)
             }}
             disabled={rows.length === 0}
-            className="inline-flex items-center gap-1.5 border border-[#343434] bg-[#161616] px-3 py-1.5 text-xs font-medium text-[#EBEBEB] transition hover:border-[#FFC799] hover:text-[#FFFFFF] disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-soft transition hover:border-accent hover:text-fg disabled:opacity-40"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#99FFE4]" />
-                <span role="status" className="text-[#99FFE4]">
+                <Check className="h-3.5 w-3.5 text-mint" />
+                <span role="status" className="text-mint">
                   Скопировано
                 </span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5 text-[#A0A0A0]" />
+                <Copy className="h-3.5 w-3.5 text-muted" />
                 <span>Копировать список</span>
               </>
             )}
@@ -226,7 +226,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onStartPractice('all')}
-            className="bg-[#FFC799] px-3.5 py-1.5 text-xs font-semibold text-[#101010] hover:bg-[#FFCFA8]"
+            className="bg-accent px-3.5 py-1.5 text-xs font-semibold text-canvas hover:bg-accent-hover"
           >
             Тренировать все →
           </button>
@@ -234,7 +234,7 @@ export function DashboardView({
       </div>
 
       {/* Swiss Grid Table Header */}
-      <div className="hidden border-b border-[#242424] bg-[#101010] font-mono text-[11px] uppercase tracking-wider text-[#505050] md:grid md:grid-cols-12 md:divide-x md:divide-[#242424]">
+      <div className="hidden border-b border-line bg-canvas font-mono text-[11px] uppercase tracking-wider text-faint md:grid md:grid-cols-12 md:divide-x md:divide-line">
         <div className="px-4 py-2.5 md:col-span-1">№</div>
         <div className="px-4 py-2.5 md:col-span-4">Класс уязвимости</div>
         <div className="px-4 py-2.5 md:col-span-3">Характерные API и паттерны</div>
@@ -243,9 +243,9 @@ export function DashboardView({
       </div>
 
       {/* Registry Rows */}
-      <div className="divide-y divide-[#242424] select-text">
+      <div className="divide-y divide-line select-text">
         {rows.length === 0 ? (
-          <div className="p-10 text-center text-xs text-[#505050]">
+          <div className="p-10 text-center text-xs text-faint">
             Нет тем по выбранному фильтру.
           </div>
         ) : (
@@ -254,17 +254,17 @@ export function DashboardView({
             return (
               <div
                 key={cat.id}
-                className="grid grid-cols-1 transition hover:bg-[#141414] md:grid-cols-12 md:divide-x md:divide-[#242424]"
+                className="grid grid-cols-1 transition hover:bg-surface-2 md:grid-cols-12 md:divide-x md:divide-line"
               >
                 <div className="flex items-start justify-between px-4 py-3.5 font-mono text-xs md:col-span-1 md:flex-col md:justify-start md:gap-1.5">
-                  <span className="text-[#505050] tabular-nums">{num}</span>
+                  <span className="text-faint tabular-nums">{num}</span>
                   <span
                     className={`border px-1.5 py-0.5 text-[10px] font-semibold ${
                       cat.priorityTier === 'P0'
-                        ? 'border-[#FFC799]/40 bg-[#FFC799]/10 text-[#FFC799]'
+                        ? 'border-accent/40 bg-accent/10 text-accent'
                         : cat.priorityTier === 'P1'
-                          ? 'border-[#343434] bg-[#161616] text-[#EBEBEB]'
-                          : 'border-[#242424] bg-[#101010] text-[#505050]'
+                          ? 'border-line-strong bg-surface text-fg-soft'
+                          : 'border-line bg-canvas text-faint'
                     }`}
                   >
                     {cat.priorityTier}
@@ -272,15 +272,15 @@ export function DashboardView({
                 </div>
 
                 <div className="px-4 py-3.5 md:col-span-4">
-                  <div className="text-sm font-medium text-[#FFFFFF]">
+                  <div className="text-sm font-medium text-fg">
                     {cat.shortName}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#7E7E7E]">
+                  <p className="mt-1 text-xs leading-relaxed text-dim">
                     {cat.description}
                   </p>
                 </div>
 
-                <div className="px-4 py-3.5 font-mono text-[11px] leading-relaxed text-[#A0A0A0] md:col-span-3">
+                <div className="px-4 py-3.5 font-mono text-[11px] leading-relaxed text-muted md:col-span-3">
                   {cat.typicalApis.join(' · ')}
                 </div>
 
@@ -289,9 +289,9 @@ export function DashboardView({
                     className={`tabular-nums ${
                       hasSnippets
                         ? catMastered === catSnippets.length
-                          ? 'text-[#99FFE4]'
-                          : 'text-[#FFFFFF]'
-                        : 'text-[#505050]'
+                          ? 'text-mint'
+                          : 'text-fg'
+                        : 'text-faint'
                     }`}
                   >
                     {catMastered} / {catSnippets.length}
@@ -315,12 +315,12 @@ export function DashboardView({
                     <button
                       type="button"
                       onClick={() => onStartPractice(cat.id)}
-                      className="whitespace-nowrap text-xs font-medium text-[#FFC799] underline decoration-[#FFC799]/40 underline-offset-4 hover:text-[#FFCFA8]"
+                      className="whitespace-nowrap text-xs font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover"
                     >
                       Открыть →
                     </button>
                   ) : (
-                    <span className="font-mono text-xs text-[#343434]">—</span>
+                    <span className="font-mono text-xs text-line-strong">—</span>
                   )}
                 </div>
               </div>

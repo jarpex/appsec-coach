@@ -42,8 +42,8 @@ export function CategoryPicker({
           onClick={() => onChange(value === 'safe' ? '' : 'safe')}
           className={`border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
             value === 'safe'
-              ? 'border-[#99FFE4] bg-[#99FFE4]/10 text-[#99FFE4]'
-              : 'border-[#242424] bg-[#161616] text-[#A0A0A0] hover:border-[#343434] hover:text-[#FFFFFF]'
+              ? 'border-mint bg-mint/10 text-mint'
+              : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg'
           }`}
         >
           {value === 'safe' ? '✓ Код безопасен (выбрано)' : 'Отметить как безопасный код'}
@@ -53,7 +53,7 @@ export function CategoryPicker({
           <button
             type="button"
             onClick={() => onChange('')}
-            className="text-[11px] text-[#7E7E7E] underline decoration-[#343434] underline-offset-4 hover:text-[#FFFFFF]"
+            className="text-[11px] text-dim underline decoration-line-strong underline-offset-4 hover:text-fg"
           >
             Сбросить
           </button>
@@ -61,7 +61,7 @@ export function CategoryPicker({
       </div>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#505050]" />
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-faint" />
         <input
           type="text"
           value={query}
@@ -69,17 +69,17 @@ export function CategoryPicker({
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Фильтр по классу уязвимости или API"
           placeholder="Фильтр по классу или API (ssrf, gorm, jwt)…"
-          className="w-full border border-[#242424] bg-[#1C1C1C] py-1.5 pr-3 pl-8 text-xs text-[#FFFFFF] placeholder:text-[#505050] outline-none focus:border-[#FFC799] disabled:opacity-50"
+          className="w-full border border-line bg-input py-1.5 pr-3 pl-8 text-xs text-fg placeholder:text-faint outline-none focus:border-accent disabled:opacity-50"
         />
       </div>
 
       <div
         role="listbox"
         aria-label="Список классов уязвимостей"
-        className="max-h-48 overflow-y-auto border border-[#242424] bg-[#101010] divide-y divide-[#1D1D1D]"
+        className="max-h-48 overflow-y-auto border border-line bg-canvas divide-y divide-line-faint"
       >
         {filtered.length === 0 ? (
-          <div className="px-3 py-4 text-center text-xs text-[#505050]">
+          <div className="px-3 py-4 text-center text-xs text-faint">
             Ничего не найдено
           </div>
         ) : (
@@ -95,12 +95,12 @@ export function CategoryPicker({
                 onClick={() => onChange(active ? '' : cat.id)}
                 className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs transition disabled:cursor-not-allowed ${
                   active
-                    ? 'border-l-2 border-l-[#FFC799] bg-[#1C1C1C] text-[#FFC799]'
-                    : 'border-l-2 border-l-transparent text-[#A0A0A0] hover:bg-[#161616] hover:text-[#FFFFFF]'
+                    ? 'border-l-2 border-l-accent bg-input text-accent'
+                    : 'border-l-2 border-l-transparent text-muted hover:bg-surface hover:text-fg'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <span className="font-mono text-[11px] text-[#505050] tabular-nums">
+                  <span className="font-mono text-[11px] text-faint tabular-nums">
                     {num}
                   </span>
                   <span className="truncate font-medium">{cat.shortName}</span>
@@ -108,10 +108,10 @@ export function CategoryPicker({
                 <span
                   className={`shrink-0 font-mono text-[10px] uppercase tracking-wider ${
                     cat.priorityTier === 'P0'
-                      ? 'text-[#FFC799]/90'
+                      ? 'text-accent/90'
                       : cat.priorityTier === 'P1'
-                        ? 'text-[#A0A0A0]'
-                        : 'text-[#505050]'
+                        ? 'text-muted'
+                        : 'text-faint'
                   }`}
                 >
                   {cat.priorityTier}

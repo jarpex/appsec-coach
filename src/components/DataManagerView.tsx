@@ -88,26 +88,26 @@ export function DataManagerView() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-[#242424]">
+    <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-line">
       {/* Left: Custom Snippets JSON Importer */}
-      <div className="divide-y divide-[#242424] lg:col-span-7">
+      <div className="divide-y divide-line lg:col-span-7">
         <div className="p-6 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
                 Загрузка пользовательских примеров
               </div>
-              <h1 className="mt-1 text-lg font-semibold tracking-tight text-[#FFFFFF]">
+              <h1 className="mt-1 text-lg font-semibold tracking-tight text-fg">
                 Импорт сниппетов (JSON)
               </h1>
-              <p className="mt-1 text-xs text-[#7E7E7E]">
+              <p className="mt-1 text-xs text-dim">
                 Схема и границы номеров строк проверяются через Zod при загрузке.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setSnippetJson(SNIPPET_TEMPLATE)}
-              className="border border-[#343434] bg-[#161616] px-3 py-1.5 text-xs text-[#EBEBEB] hover:border-[#FFC799]"
+              className="border border-line-strong bg-surface px-3 py-1.5 text-xs text-fg-soft hover:border-accent"
             >
               Вставить шаблон
             </button>
@@ -126,7 +126,7 @@ export function DataManagerView() {
               type="button"
               onClick={handleImportSnippets}
               disabled={!snippetJson.trim()}
-              className="bg-[#FFC799] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#101010] hover:bg-[#FFCFA8] disabled:bg-[#242424] disabled:text-[#505050]"
+              className="bg-accent px-5 py-2 text-xs font-semibold uppercase tracking-wider text-canvas hover:bg-accent-hover disabled:bg-line disabled:text-faint"
             >
               Проверить и добавить
             </button>
@@ -136,7 +136,7 @@ export function DataManagerView() {
                 role="status"
                 aria-live="polite"
                 className={`font-mono text-xs ${
-                  snippetStatus.ok ? 'text-[#99FFE4]' : 'text-[#FF8080]'
+                  snippetStatus.ok ? 'text-mint' : 'text-coral'
                 }`}
               >
                 {snippetStatus.text}
@@ -147,15 +147,15 @@ export function DataManagerView() {
 
         {/* Uploaded Snippets Table */}
         <div>
-          <div className="bg-[#141414] px-6 py-2.5 font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E] tabular-nums">
+          <div className="bg-surface-2 px-6 py-2.5 font-mono text-[11px] uppercase tracking-wider text-dim tabular-nums">
             Пользовательские сниппеты ({customSnippets.length})
           </div>
           {customSnippets.length === 0 ? (
-            <div className="px-6 py-6 text-xs text-[#505050]">
+            <div className="px-6 py-6 text-xs text-faint">
               Пока используются только встроенные стартовые кейсы.
             </div>
           ) : (
-            <div className="divide-y divide-[#242424]">
+            <div className="divide-y divide-line">
               {customSnippets.map((s) => (
                 <div
                   key={s.id}
@@ -170,10 +170,10 @@ export function DataManagerView() {
                       {LANGUAGES[s.language].shortLabel}
                     </span>
                   </div>
-                  <div className="col-span-5 truncate pr-2 font-medium text-[#FFFFFF]">
+                  <div className="col-span-5 truncate pr-2 font-medium text-fg">
                     {s.title}
                   </div>
-                  <div className="col-span-4 truncate font-mono text-[11px] text-[#505050]">
+                  <div className="col-span-4 truncate font-mono text-[11px] text-faint">
                     {s.id}
                   </div>
                   <div className="col-span-1 text-right">
@@ -185,7 +185,7 @@ export function DataManagerView() {
                             removeCustomSnippet(s.id)
                             setConfirmDeleteId(null)
                           }}
-                          className="font-mono text-[11px] font-semibold text-[#FF8080] hover:underline"
+                          className="font-mono text-[11px] font-semibold text-coral hover:underline"
                           aria-label={`Подтвердить удаление ${s.title}`}
                         >
                           Да
@@ -193,7 +193,7 @@ export function DataManagerView() {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="font-mono text-[11px] text-[#7E7E7E] hover:text-[#FFFFFF]"
+                          className="font-mono text-[11px] text-dim hover:text-fg"
                           aria-label="Отменить удаление"
                         >
                           Нет
@@ -203,7 +203,7 @@ export function DataManagerView() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(s.id)}
-                        className="text-xs text-[#FF8080] hover:underline"
+                        className="text-xs text-coral hover:underline"
                         aria-label={`Удалить сниппет ${s.title}`}
                       >
                         Удалить
@@ -218,35 +218,35 @@ export function DataManagerView() {
       </div>
 
       {/* Right: LocalStorage & Backup */}
-      <div className="divide-y divide-[#242424] lg:col-span-5">
+      <div className="divide-y divide-line lg:col-span-5">
         <div className="p-6 space-y-4">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
             Состояние localStorage
           </div>
 
-          <div className="border border-[#242424] divide-y divide-[#242424] font-mono text-xs tabular-nums">
+          <div className="border border-line divide-y divide-line font-mono text-xs tabular-nums">
             <div className="flex items-center justify-between px-3.5 py-2.5">
-              <span className="text-[#A0A0A0]">Изучено / в прогрессе</span>
-              <span className="text-[#FFFFFF]">
+              <span className="text-muted">Изучено / в прогрессе</span>
+              <span className="text-fg">
                 {Object.keys(progress).length}
               </span>
             </div>
             <div className="flex items-center justify-between px-3.5 py-2.5">
-              <span className="text-[#A0A0A0]">Загружено вручную</span>
-              <span className="text-[#FFFFFF]">{customSnippets.length}</span>
+              <span className="text-muted">Загружено вручную</span>
+              <span className="text-fg">{customSnippets.length}</span>
             </div>
             <div className="flex items-center justify-between px-3.5 py-2.5">
-              <span className="text-[#A0A0A0]">Записей экзаменов</span>
-              <span className="text-[#FFFFFF]">{mockHistory.length}</span>
+              <span className="text-muted">Записей экзаменов</span>
+              <span className="text-fg">{mockHistory.length}</span>
             </div>
           </div>
         </div>
 
         <div className="p-6 space-y-3">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
             Резервная копия
           </div>
-          <p className="text-xs leading-relaxed text-[#7E7E7E]">
+          <p className="text-xs leading-relaxed text-dim">
             Экспортируйте JSON, чтобы сохранить прогресс, заметки и загруженные
             сниппеты при смене браузера или очистке кэша.
           </p>
@@ -255,12 +255,12 @@ export function DataManagerView() {
             <button
               type="button"
               onClick={handleDownloadBackup}
-              className="border border-[#343434] bg-[#161616] px-4 py-2.5 text-xs font-medium text-[#FFFFFF] transition hover:border-[#FFC799]"
+              className="border border-line-strong bg-surface px-4 py-2.5 text-xs font-medium text-fg transition hover:border-accent"
             >
               Экспорт .json
             </button>
 
-            <label className="flex cursor-pointer items-center justify-center border border-[#343434] bg-[#161616] px-4 py-2.5 text-xs font-medium text-[#FFC799] transition hover:border-[#FFC799]">
+            <label className="flex cursor-pointer items-center justify-center border border-line-strong bg-surface px-4 py-2.5 text-xs font-medium text-accent transition hover:border-accent">
               Импорт .json
               <input
                 type="file"
@@ -277,8 +277,8 @@ export function DataManagerView() {
               aria-live="polite"
               className={`border px-3 py-2 font-mono text-xs ${
                 backupStatus.ok
-                  ? 'border-[#99FFE4]/40 bg-[#99FFE4]/10 text-[#99FFE4]'
-                  : 'border-[#FF8080]/40 bg-[#FF8080]/10 text-[#FF8080]'
+                  ? 'border-mint/40 bg-mint/10 text-mint'
+                  : 'border-coral/40 bg-coral/10 text-coral'
               }`}
             >
               {backupStatus.text}
@@ -287,14 +287,14 @@ export function DataManagerView() {
         </div>
 
         <div className="p-6 space-y-3">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[#FF8080]">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-coral">
             Сброс данных
           </div>
           {!confirmReset ? (
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="border border-[#FF8080]/40 bg-[#101010] px-4 py-2 text-xs text-[#FF8080] hover:bg-[#FF8080]/10"
+              className="border border-coral/40 bg-canvas px-4 py-2 text-xs text-coral hover:bg-coral/10"
             >
               Очистить прогресс и историю
             </button>
@@ -306,14 +306,14 @@ export function DataManagerView() {
                   resetAllProgress()
                   setConfirmReset(false)
                 }}
-                className="bg-[#FF8080] px-4 py-2 text-xs font-semibold text-[#101010]"
+                className="bg-coral px-4 py-2 text-xs font-semibold text-canvas"
               >
                 Подтвердить сброс
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="border border-[#343434] px-3 py-2 text-xs text-[#A0A0A0] hover:text-[#FFFFFF]"
+                className="border border-line-strong px-3 py-2 text-xs text-muted hover:text-fg"
               >
                 Отмена
               </button>

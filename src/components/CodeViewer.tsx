@@ -120,7 +120,7 @@ export function CodeViewer({
   }
 
   return (
-    <div className="border border-[#242424] bg-[#101010] font-mono">
+    <div className="border border-line bg-canvas font-mono">
       <div
         role={interactive && !showReveal ? 'listbox' : undefined}
         aria-multiselectable={interactive && !showReveal ? true : undefined}
@@ -137,27 +137,27 @@ export function CodeViewer({
             const isSelected = selectedSet.has(lineNumber)
             const isVuln = vulnSet.has(lineNumber)
 
-            let rowClass = 'border-l-2 border-transparent hover:bg-[#181818]'
-            let gutterClass = 'text-[#505050]'
+            let rowClass = 'border-l-2 border-transparent hover:bg-hover'
+            let gutterClass = 'text-faint'
             let marker = ''
 
             if (showReveal) {
               if (isSelected && isVuln) {
-                rowClass = 'border-l-2 border-[#99FFE4] bg-[#99FFE4]/10'
-                gutterClass = 'text-[#99FFE4] font-semibold'
+                rowClass = 'border-l-2 border-mint bg-mint/10'
+                gutterClass = 'text-mint font-semibold'
                 marker = '+'
               } else if (!isSelected && isVuln) {
-                rowClass = 'border-l-2 border-[#FF8080] bg-[#FF8080]/10'
-                gutterClass = 'text-[#FF8080] font-semibold'
+                rowClass = 'border-l-2 border-coral bg-coral/10'
+                gutterClass = 'text-coral font-semibold'
                 marker = '!'
               } else if (isSelected && !isVuln) {
-                rowClass = 'border-l-2 border-[#FFC799] bg-[#FFC799]/10'
-                gutterClass = 'text-[#FFC799]'
+                rowClass = 'border-l-2 border-accent bg-accent/10'
+                gutterClass = 'text-accent'
                 marker = '×'
               }
             } else if (isSelected) {
-              rowClass = 'border-l-2 border-[#FFC799] bg-[#FFC799]/10'
-              gutterClass = 'text-[#FFC799] font-semibold'
+              rowClass = 'border-l-2 border-accent bg-accent/10'
+              gutterClass = 'text-accent font-semibold'
             }
 
             const lineTokens = tokens?.[idx]
@@ -177,7 +177,7 @@ export function CodeViewer({
                     handleLineClick(lineNumber, e.shiftKey)
                   }
                 }}
-                className={`flex items-start px-3 transition-colors focus:outline-none focus:ring-1 focus:ring-inset focus:ring-[#FFC799]/60 ${
+                className={`flex items-start px-3 transition-colors focus:outline-none focus:ring-1 focus:ring-inset focus:ring-accent/60 ${
                   isInteractiveRow
                     ? 'cursor-pointer select-none'
                     : 'cursor-default'
@@ -190,7 +190,7 @@ export function CodeViewer({
                   <span>{lineNumber}</span>
                 </span>
                 <span
-                  className={`whitespace-pre text-[#FFFFFF] ${
+                  className={`whitespace-pre text-fg ${
                     interactive && !showReveal
                       ? 'select-none'
                       : 'select-text cursor-text'
@@ -216,15 +216,15 @@ export function CodeViewer({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#242424] bg-[#141414] px-3 py-1.5 text-[11px] text-[#7E7E7E] tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-3 py-1.5 text-[11px] text-dim tabular-nums">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="uppercase tracking-wider text-[#A0A0A0]">
+          <span className="uppercase tracking-wider text-muted">
             {languageLabel ?? language}
           </span>
           <span>{rawLines.length} строк</span>
           {interactive &&
             (selectedLines.length > 0 ? (
-              <span className="text-[#FFC799]">
+              <span className="text-accent">
                 Отмечено: {selectedLines.map((l) => `L${l}`).join(', ')}
               </span>
             ) : (
@@ -237,7 +237,7 @@ export function CodeViewer({
             <button
               type="button"
               onClick={() => onChangeSelectedLines([])}
-              className="text-[#A0A0A0] underline decoration-[#343434] underline-offset-4 hover:text-[#FFFFFF]"
+              className="text-muted underline decoration-line-strong underline-offset-4 hover:text-fg"
             >
               Снять выделение (Esc)
             </button>
@@ -253,8 +253,8 @@ export function CodeViewer({
             aria-live="polite"
             className={`border px-2 py-0.5 text-[11px] transition ${
               copied
-                ? 'border-[#99FFE4]/50 bg-[#99FFE4]/10 text-[#99FFE4]'
-                : 'border-[#343434] bg-[#101010] text-[#EBEBEB] hover:border-[#FFC799] hover:text-[#FFC799]'
+                ? 'border-mint/50 bg-mint/10 text-mint'
+                : 'border-line-strong bg-canvas text-fg-soft hover:border-accent hover:text-accent'
             }`}
           >
             {copied

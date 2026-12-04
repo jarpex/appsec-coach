@@ -241,17 +241,17 @@ export function MockInterviewView({
 
   if (phase === 'setup') {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-[#242424]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-line">
         {/* Setup Left */}
         <div className="p-6 space-y-6 lg:col-span-7">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
               Режим проверки без подсказок
             </div>
-            <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#FFFFFF]">
+            <h1 className="mt-1 text-xl font-semibold tracking-tight text-fg">
               Симуляция AppSec-собеседования
             </h1>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#A0A0A0]">
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
               Таймер на всю сессию, свободное переключение между задачами до
               сдачи, итоговый разбор открывается после завершения. Названия
               задач скрыты во время прохождения.
@@ -259,13 +259,13 @@ export function MockInterviewView({
           </div>
 
           <div className="space-y-2.5">
-            <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
               01 · Профиль сессии
             </div>
             <div
               role="group"
               aria-label="Выбор профиля экзаменационной сессии"
-              className="grid grid-cols-1 border border-[#242424] divide-y divide-[#242424] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+              className="grid grid-cols-1 border border-line divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0"
             >
               <button
                 type="button"
@@ -273,21 +273,21 @@ export function MockInterviewView({
                 onClick={() => setPreset('short-track')}
                 className={`p-4 text-left transition ${
                   preset === 'short-track'
-                    ? 'bg-[#161616] border-t-2 border-t-[#FFC799]'
-                    : 'bg-[#101010] hover:bg-[#141414]'
+                    ? 'bg-surface border-t-2 border-t-accent'
+                    : 'bg-canvas hover:bg-surface-2'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#FFFFFF]">
+                  <span className="text-sm font-semibold text-fg">
                     Short Track
                   </span>
                   {preset === 'short-track' && (
-                    <span className="font-mono text-[10px] uppercase text-[#FFC799]">
+                    <span className="font-mono text-[10px] uppercase text-accent">
                       Выбран
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-[#7E7E7E]">
+                <p className="mt-1 text-xs text-dim">
                   80% Go/Python + 20% PHP/JS · темы P0 и P1 без редких стеков.
                 </p>
               </button>
@@ -298,21 +298,21 @@ export function MockInterviewView({
                 onClick={() => setPreset('go-python-p0')}
                 className={`p-4 text-left transition ${
                   preset === 'go-python-p0'
-                    ? 'bg-[#161616] border-t-2 border-t-[#FFC799]'
-                    : 'bg-[#101010] hover:bg-[#141414]'
+                    ? 'bg-surface border-t-2 border-t-accent'
+                    : 'bg-canvas hover:bg-surface-2'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#FFFFFF]">
+                  <span className="text-sm font-semibold text-fg">
                     Go + Python P0
                   </span>
                   {preset === 'go-python-p0' && (
-                    <span className="font-mono text-[10px] uppercase text-[#FFC799]">
+                    <span className="font-mono text-[10px] uppercase text-accent">
                       Выбран
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-[#7E7E7E]">
+                <p className="mt-1 text-xs text-dim">
                   Только Go и Python по обязательным P0-темам и GenAI Security.
                 </p>
               </button>
@@ -323,21 +323,21 @@ export function MockInterviewView({
                 onClick={() => setPreset('all-mix')}
                 className={`p-4 text-left transition ${
                   preset === 'all-mix'
-                    ? 'bg-[#161616] border-t-2 border-t-[#FFC799]'
-                    : 'bg-[#101010] hover:bg-[#141414]'
+                    ? 'bg-surface border-t-2 border-t-accent'
+                    : 'bg-canvas hover:bg-surface-2'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#FFFFFF]">
+                  <span className="text-sm font-semibold text-fg">
                     Full-Stack Mix
                   </span>
                   {preset === 'all-mix' && (
-                    <span className="font-mono text-[10px] uppercase text-[#FFC799]">
+                    <span className="font-mono text-[10px] uppercase text-accent">
                       Выбран
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-[#7E7E7E]">
+                <p className="mt-1 text-xs text-dim">
                   Случайная выборка по всем языкам и {CATEGORIES.length} категориям.
                 </p>
               </button>
@@ -348,7 +348,7 @@ export function MockInterviewView({
             <div>
               <label
                 htmlFor="exam-minutes-input"
-                className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]"
+                className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-dim"
               >
                 02 · Лимит (5–60 мин)
               </label>
@@ -360,14 +360,14 @@ export function MockInterviewView({
                 value={minutesInput}
                 onChange={(e) => setMinutesInput(e.target.value)}
                 onBlur={() => setMinutesInput(String(clampedMinutes))}
-                className="w-full border border-[#242424] bg-[#1C1C1C] px-3 py-2 font-mono text-sm text-[#FFFFFF] outline-none focus:border-[#FFC799] tabular-nums"
+                className="w-full border border-line bg-input px-3 py-2 font-mono text-sm text-fg outline-none focus:border-accent tabular-nums"
               />
             </div>
 
             <div>
               <label
                 htmlFor="exam-question-limit"
-                className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]"
+                className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-dim"
               >
                 03 · Задач (макс.)
               </label>
@@ -375,7 +375,7 @@ export function MockInterviewView({
                 id="exam-question-limit"
                 value={questionLimit}
                 onChange={(e) => setQuestionLimit(Number(e.target.value))}
-                className="w-full border border-[#242424] bg-[#1C1C1C] px-3 py-2 font-mono text-sm text-[#FFFFFF] outline-none focus:border-[#FFC799]"
+                className="w-full border border-line bg-input px-3 py-2 font-mono text-sm text-fg outline-none focus:border-accent"
               >
                 <option value={3}>3 задачи</option>
                 <option value={5}>5 задач</option>
@@ -388,7 +388,7 @@ export function MockInterviewView({
             <div>
               <label
                 htmlFor="exam-safe-ratio"
-                className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]"
+                className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-dim"
               >
                 04 · Безопасные двойники
               </label>
@@ -396,7 +396,7 @@ export function MockInterviewView({
                 id="exam-safe-ratio"
                 value={safeRatio}
                 onChange={(e) => setSafeRatio(Number(e.target.value))}
-                className="w-full border border-[#242424] bg-[#1C1C1C] px-3 py-2 font-mono text-sm text-[#FFFFFF] outline-none focus:border-[#FFC799]"
+                className="w-full border border-line bg-input px-3 py-2 font-mono text-sm text-fg outline-none focus:border-accent"
               >
                 <option value={0}>0% (только с багами)</option>
                 <option value={0.2}>~20% (рекомендуется)</option>
@@ -405,7 +405,7 @@ export function MockInterviewView({
             </div>
           </div>
 
-          <div className="font-mono text-xs text-[#7E7E7E] tabular-nums">
+          <div className="font-mono text-xs text-dim tabular-nums">
             В пуле: {poolStats.total} кейсов ({poolStats.vulnerable} уязвимых +{' '}
             {poolStats.safe} безопасных двойников)
           </div>
@@ -414,7 +414,7 @@ export function MockInterviewView({
             type="button"
             onClick={startSession}
             disabled={candidatePool.length === 0}
-            className="bg-[#FFC799] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#101010] transition hover:bg-[#FFCFA8] disabled:opacity-40"
+            className="bg-accent px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-canvas transition hover:bg-accent-hover disabled:opacity-40"
           >
             Начать экзамен →
           </button>
@@ -422,16 +422,16 @@ export function MockInterviewView({
 
         {/* History Right */}
         <div className="lg:col-span-5">
-          <div className="border-b border-[#242424] bg-[#141414] px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E] tabular-nums">
+          <div className="border-b border-line bg-surface-2 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-dim tabular-nums">
             Журнал попыток ({mockHistory.length}) · клик для разбора
           </div>
 
           {mockHistory.length === 0 ? (
-            <div className="p-8 text-xs text-[#505050]">
+            <div className="p-8 text-xs text-faint">
               Завершённых экзаменов пока нет. Результаты сохраняются в localStorage.
             </div>
           ) : (
-            <div className="max-h-[520px] overflow-y-auto divide-y divide-[#242424]">
+            <div className="max-h-[520px] overflow-y-auto divide-y divide-line">
               {mockHistory.map((item) => {
                 const avgLines = Math.round(
                   (item.items.reduce((acc, i) => acc + i.lineMatchScore, 0) /
@@ -445,23 +445,23 @@ export function MockInterviewView({
                     type="button"
                     onClick={() => openHistoryResult(item)}
                     aria-label={`Открыть разбор экзамена ${item.presetName} от ${new Date(item.createdAt).toLocaleDateString('ru-RU')}`}
-                    className="grid w-full grid-cols-12 items-center px-5 py-3 text-left text-xs tabular-nums transition hover:bg-[#161616]"
+                    className="grid w-full grid-cols-12 items-center px-5 py-3 text-left text-xs tabular-nums transition hover:bg-surface"
                   >
                     <div className="col-span-5">
-                      <div className="font-medium text-[#FFFFFF]">
+                      <div className="font-medium text-fg">
                         {item.presetName}
                       </div>
-                      <div className="font-mono text-[11px] text-[#505050]">
+                      <div className="font-mono text-[11px] text-faint">
                         {new Date(item.createdAt).toLocaleDateString('ru-RU')}
                       </div>
                     </div>
-                    <div className="col-span-3 font-mono text-[#99FFE4]">
+                    <div className="col-span-3 font-mono text-mint">
                       L {avgLines}%
                     </div>
-                    <div className="col-span-2 font-mono text-[#FFC799]">
+                    <div className="col-span-2 font-mono text-accent">
                       {catHits}/{item.items.length}
                     </div>
-                    <div className="col-span-2 text-right font-mono text-[#7E7E7E]">
+                    <div className="col-span-2 text-right font-mono text-dim">
                       {formatTime(item.durationSeconds)}
                     </div>
                   </button>
@@ -484,12 +484,12 @@ export function MockInterviewView({
     return (
       <div>
         {/* Exam Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242424] bg-[#141414] px-5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-2 px-5 py-2.5">
           <div className="flex flex-wrap items-center gap-3">
             <div
               role="group"
               aria-label="Переключение между задачами экзамена"
-              className="flex flex-wrap border border-[#242424] divide-x divide-[#242424]"
+              className="flex flex-wrap border border-line divide-x divide-line"
             >
               {sessionSnippets.map((s, idx) => {
                 const ans = answers[s.id]
@@ -506,10 +506,10 @@ export function MockInterviewView({
                     onClick={() => jumpToTask(idx)}
                     className={`flex items-center gap-1.5 px-3 py-1 font-mono text-xs tabular-nums transition ${
                       isCur
-                        ? 'bg-[#FFC799] font-semibold text-[#101010]'
+                        ? 'bg-accent font-semibold text-canvas'
                         : touched
-                          ? 'bg-[#1C1C1C] text-[#99FFE4]'
-                          : 'bg-[#101010] text-[#7E7E7E] hover:text-[#FFFFFF]'
+                          ? 'bg-input text-mint'
+                          : 'bg-canvas text-dim hover:text-fg'
                     }`}
                   >
                     <span>{String(idx + 1).padStart(2, '0')}</span>
@@ -525,9 +525,9 @@ export function MockInterviewView({
             >
               {LANGUAGES[currentSnippet.language].shortLabel}
             </span>
-            <span className="text-sm font-medium text-[#FFFFFF]">
+            <span className="text-sm font-medium text-fg">
               Задача {String(currentIdx + 1).padStart(2, '0')} ·{' '}
-              <span className="text-[#A0A0A0]">
+              <span className="text-muted">
                 Проверьте поток данных (taint flow) от источника до sink
               </span>
             </span>
@@ -540,8 +540,8 @@ export function MockInterviewView({
               aria-label={`Оставшееся время ${formatTime(secondsLeft)}`}
               className={`border px-3 py-1 font-mono text-sm font-semibold tabular-nums ${
                 secondsLeft < 60
-                  ? 'border-[#FF8080] bg-[#FF8080]/10 text-[#FF8080]'
-                  : 'border-[#242424] bg-[#101010] text-[#FFFFFF]'
+                  ? 'border-coral bg-coral/10 text-coral'
+                  : 'border-line bg-canvas text-fg'
               }`}
             >
               {formatTime(secondsLeft)}
@@ -549,21 +549,21 @@ export function MockInterviewView({
 
             {currentIdx + 1 < sessionSnippets.length && (
               confirmEarlyFinish ? (
-                <div className="flex items-center gap-1.5 border border-[#FF8080]/40 bg-[#101010] px-2.5 py-1 text-xs">
-                  <span className="text-[#FF8080]">
+                <div className="flex items-center gap-1.5 border border-coral/40 bg-canvas px-2.5 py-1 text-xs">
+                  <span className="text-coral">
                     Не заполнено: {unansweredCount}. Сдать?
                   </span>
                   <button
                     type="button"
                     onClick={finishSession}
-                    className="font-semibold text-[#FF8080] underline"
+                    className="font-semibold text-coral underline"
                   >
                     Да
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmEarlyFinish(false)}
-                    className="text-[#A0A0A0] hover:text-[#FFFFFF]"
+                    className="text-muted hover:text-fg"
                   >
                     Нет
                   </button>
@@ -578,7 +578,7 @@ export function MockInterviewView({
                       finishSession()
                     }
                   }}
-                  className="border border-[#343434] bg-[#161616] px-3 py-1.5 text-xs font-medium text-[#EBEBEB] hover:border-[#FFC799]"
+                  className="border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-soft hover:border-accent"
                 >
                   Сдать экзамен
                 </button>
@@ -588,7 +588,7 @@ export function MockInterviewView({
             <button
               type="button"
               onClick={handleNextOrFinish}
-              className="bg-[#FFC799] px-4 py-1.5 text-xs font-semibold text-[#101010] hover:bg-[#FFCFA8]"
+              className="bg-accent px-4 py-1.5 text-xs font-semibold text-canvas hover:bg-accent-hover"
             >
               {currentIdx + 1 < sessionSnippets.length
                 ? 'Следующая →'
@@ -598,7 +598,7 @@ export function MockInterviewView({
         </div>
 
         {/* Body */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-[#242424]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-line">
           <div className="p-5 lg:col-span-8">
             <CodeViewer
               code={currentSnippet.code}
@@ -618,10 +618,10 @@ export function MockInterviewView({
             />
           </div>
 
-          <div className="divide-y divide-[#242424] lg:col-span-4">
+          <div className="divide-y divide-line lg:col-span-4">
             <div className="p-5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
                   01 · Отмеченные строки
                 </span>
                 {currentAns.selectedLines.length > 0 && (
@@ -636,13 +636,13 @@ export function MockInterviewView({
                         },
                       }))
                     }
-                    className="text-[11px] text-[#7E7E7E] underline decoration-[#343434] underline-offset-4 hover:text-[#FFFFFF]"
+                    className="text-[11px] text-dim underline decoration-line-strong underline-offset-4 hover:text-fg"
                   >
                     Снять строки
                   </button>
                 )}
               </div>
-              <div className="font-mono text-xs text-[#FFC799] tabular-nums">
+              <div className="font-mono text-xs text-accent tabular-nums">
                 {currentAns.selectedLines.length > 0
                   ? currentAns.selectedLines.map((l) => `L${l}`).join(', ')
                   : 'Не отмечены (оставьте пустым для безопасного кода)'}
@@ -650,7 +650,7 @@ export function MockInterviewView({
             </div>
 
             <div className="p-5 space-y-3">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
                 02 · Класс уязвимости
               </div>
               <CategoryPicker
@@ -699,15 +699,15 @@ export function MockInterviewView({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#242424] bg-[#141414] px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface-2 px-6 py-4">
         <div>
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[#7E7E7E]">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
             {activeResult?.presetName ?? 'Экзамен'} ·{' '}
             {activeResult
               ? new Date(activeResult.createdAt).toLocaleString('ru-RU')
               : ''}
           </div>
-          <h1 className="mt-0.5 text-lg font-semibold text-[#FFFFFF]">
+          <h1 className="mt-0.5 text-lg font-semibold text-fg">
             Итоги экзамена
           </h1>
         </div>
@@ -715,16 +715,16 @@ export function MockInterviewView({
         <div className="flex flex-wrap items-center gap-5">
           {activeResult && (
             <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
-              <span className="text-[#99FFE4]">Строки: {avgLines}%</span>
-              <span className="text-[#FFC799]">
+              <span className="text-mint">Строки: {avgLines}%</span>
+              <span className="text-accent">
                 Классы: {catHits}/{summaryItems.length}
               </span>
               {safeBreakdown.total > 0 && (
-                <span className="text-[#EBEBEB]">
+                <span className="text-fg-soft">
                   Двойники: {safeBreakdown.correct}/{safeBreakdown.total}
                 </span>
               )}
-              <span className="text-[#7E7E7E]">
+              <span className="text-dim">
                 Время: {formatTime(activeResult.durationSeconds)}
               </span>
             </div>
@@ -733,7 +733,7 @@ export function MockInterviewView({
           <button
             type="button"
             onClick={() => setPhase('setup')}
-            className="border border-[#343434] bg-[#161616] px-4 py-2 text-xs font-medium text-[#FFFFFF] hover:border-[#FFC799]"
+            className="border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-fg hover:border-accent"
           >
             Новый экзамен
           </button>
@@ -741,14 +741,14 @@ export function MockInterviewView({
       </div>
 
       {activeResult && (
-        <div className="divide-y divide-[#242424]">
+        <div className="divide-y divide-line">
           {activeResult.items.map((item, idx) => {
             const snippet = snippetsById.get(item.snippetId)
             if (!snippet) {
               return (
                 <div
                   key={item.snippetId}
-                  className="px-6 py-4 font-mono text-xs text-[#7E7E7E]"
+                  className="px-6 py-4 font-mono text-xs text-dim"
                 >
                   {String(idx + 1).padStart(2, '0')} · Сниппет ({item.snippetId}) был
                   удалён из базы.
@@ -767,7 +767,7 @@ export function MockInterviewView({
               : 'Код безопасен'
 
             return (
-              <div key={snippet.id} className="bg-[#101010]">
+              <div key={snippet.id} className="bg-canvas">
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -775,33 +775,33 @@ export function MockInterviewView({
                   onClick={() =>
                     setExpandedSummaryId(isOpen ? null : snippet.id)
                   }
-                  className="grid w-full grid-cols-12 items-center gap-2 px-6 py-4 text-left text-xs transition hover:bg-[#141414]"
+                  className="grid w-full grid-cols-12 items-center gap-2 px-6 py-4 text-left text-xs transition hover:bg-surface-2"
                 >
-                  <span className="col-span-1 font-mono text-[#505050] tabular-nums">
+                  <span className="col-span-1 font-mono text-faint tabular-nums">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
-                  <span className="col-span-5 font-medium text-[#FFFFFF]">
+                  <span className="col-span-5 font-medium text-fg">
                     {snippet.title}
                   </span>
                   <span
                     className={`col-span-2 font-mono tabular-nums ${
                       item.lineMatchScore >= 0.8
-                        ? 'text-[#99FFE4]'
+                        ? 'text-mint'
                         : item.lineMatchScore > 0
-                          ? 'text-[#FFC799]'
-                          : 'text-[#FF8080]'
+                          ? 'text-accent'
+                          : 'text-coral'
                     }`}
                   >
                     Строки: {Math.round(item.lineMatchScore * 100)}%
                   </span>
                   <span
                     className={`col-span-3 font-mono ${
-                      item.categoryCorrect ? 'text-[#99FFE4]' : 'text-[#FF8080]'
+                      item.categoryCorrect ? 'text-mint' : 'text-coral'
                     }`}
                   >
                     {expectedLabel}
                   </span>
-                  <span className="col-span-1 text-right font-mono text-[#7E7E7E]">
+                  <span className="col-span-1 text-right font-mono text-dim">
                     {isOpen ? '−' : '+'}
                   </span>
                 </button>
@@ -809,20 +809,20 @@ export function MockInterviewView({
                 {isOpen && (
                   <div
                     id={`summary-panel-${snippet.id}`}
-                    className="grid grid-cols-1 gap-5 border-t border-[#242424] bg-[#141414] p-6 lg:grid-cols-12"
+                    className="grid grid-cols-1 gap-5 border-t border-line bg-surface-2 p-6 lg:grid-cols-12"
                   >
                     <div className="space-y-3 lg:col-span-7">
-                      <div className="flex flex-wrap gap-4 border border-[#242424] bg-[#101010] px-3.5 py-2 font-mono text-[11px] tabular-nums">
+                      <div className="flex flex-wrap gap-4 border border-line bg-canvas px-3.5 py-2 font-mono text-[11px] tabular-nums">
                         <span>
-                          <span className="text-[#7E7E7E]">Ваш ответ: </span>
+                          <span className="text-dim">Ваш ответ: </span>
                           <span
                             className={
-                              item.categoryCorrect ? 'text-[#99FFE4]' : 'text-[#FF8080]'
+                              item.categoryCorrect ? 'text-mint' : 'text-coral'
                             }
                           >
                             {userCatLabel}
                           </span>{' '}
-                          <span className="text-[#7E7E7E]">
+                          <span className="text-dim">
                             (
                             {item.selectedLines.length > 0
                               ? item.selectedLines.map((l) => `L${l}`).join(', ')
@@ -831,9 +831,9 @@ export function MockInterviewView({
                           </span>
                         </span>
                         <span>
-                          <span className="text-[#7E7E7E]">Эталон: </span>
-                          <span className="text-[#99FFE4]">{expectedLabel}</span>{' '}
-                          <span className="text-[#7E7E7E]">
+                          <span className="text-dim">Эталон: </span>
+                          <span className="text-mint">{expectedLabel}</span>{' '}
+                          <span className="text-dim">
                             (
                             {snippet.vulnerableLines.length > 0
                               ? snippet.vulnerableLines.map((l) => `L${l}`).join(', ')
@@ -841,7 +841,7 @@ export function MockInterviewView({
                             )
                           </span>
                         </span>
-                        <span className="ml-auto text-[#7E7E7E]">
+                        <span className="ml-auto text-dim">
                           {formatTime(item.timeSpentSeconds)}
                         </span>
                       </div>
@@ -854,39 +854,39 @@ export function MockInterviewView({
                         showReveal
                       />
                     </div>
-                    <div className="space-y-4 text-xs leading-relaxed text-[#EBEBEB] lg:col-span-5">
+                    <div className="space-y-4 text-xs leading-relaxed text-fg-soft lg:col-span-5">
                       <div>
-                        <div className="mb-1 font-mono text-[11px] uppercase text-[#7E7E7E]">
+                        <div className="mb-1 font-mono text-[11px] uppercase text-dim">
                           Root Cause
                         </div>
                         <p>{snippet.explanation.rootCause}</p>
                       </div>
                       <div>
-                        <div className="mb-1 font-mono text-[11px] uppercase text-[#7E7E7E]">
+                        <div className="mb-1 font-mono text-[11px] uppercase text-dim">
                           Эксплуатация / PoC
                         </div>
                         <p>{snippet.explanation.exploitation}</p>
                       </div>
                       <div>
-                        <div className="mb-1 font-mono text-[11px] uppercase text-[#99FFE4]">
+                        <div className="mb-1 font-mono text-[11px] uppercase text-mint">
                           Патч
                         </div>
                         <CodeViewer
                           code={snippet.explanation.fixCode}
                           language={LANGUAGES[snippet.language].shikiLang}
                         />
-                        <p className="mt-2 text-[#A0A0A0]">
+                        <p className="mt-2 text-muted">
                           {snippet.explanation.fixNotes}
                         </p>
                       </div>
                       <div>
-                        <div className="mb-1 font-mono text-[11px] uppercase text-[#FFC799]">
+                        <div className="mb-1 font-mono text-[11px] uppercase text-accent">
                           Что проговорить интервьюеру
                         </div>
                         <ol className="space-y-1">
                           {snippet.explanation.interviewChecklist.map((chk, i) => (
                             <li key={i} className="flex items-start gap-2">
-                              <span className="font-mono text-[11px] text-[#505050]">
+                              <span className="font-mono text-[11px] text-faint">
                                 {String(i + 1).padStart(2, '0')}
                               </span>
                               <span>{chk}</span>
