@@ -17,27 +17,29 @@ export function JsonCodeEditor({
   ariaLabel = 'Редактор JSON сниппетов',
   rows = 12,
 }: JsonCodeEditorProps) {
-  const [tokens, setTokens] = useState<ThemedToken[][] | null>(null)
+  const [tokenized, setTokenized] = useState<{
+    key: string
+    lines: ThemedToken[][]
+  } | null>(null)
+  const tokenKey = value
+  const tokens = tokenized?.key === tokenKey ? tokenized.lines : null
   const preRef = useRef<HTMLPreElement | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
   useEffect(() => {
+    if (!value) return
     let active = true
-    if (!value) {
-      setTokens(null)
-      return
-    }
     tokenizeCode(value, 'json')
       .then((res) => {
-        if (active) setTokens(res)
+        if (active) setTokenized({ key: tokenKey, lines: res })
       })
       .catch(() => {
-        if (active) setTokens(null)
+        if (active) setTokenized(null)
       })
     return () => {
       active = false
     }
-  }, [value])
+  }, [value, tokenKey])
 
   const jsonCheck = useMemo(() => {
     const trimmed = value.trim()

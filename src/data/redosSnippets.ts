@@ -400,7 +400,7 @@ import java.util.regex.Pattern;
 public class HtmlSnippetInspector {
 
     private static final Pattern TAG_VALIDATOR =
-            Pattern.compile("^<([a-zA-Z]+)(\\\\s+[a-zA-Z-]+=\"[^\"]*\")*\\\\s*>$");
+            Pattern.compile("^<([a-zA-Z]+)(\\\\s+[a-zA-Z-]+="[^"]*")*\\\\s*>$");
 
     public boolean isValidOpeningTag(String rawTag) {
         return TAG_VALIDATOR.matcher(rawTag).matches();

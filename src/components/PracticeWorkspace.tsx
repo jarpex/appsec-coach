@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, List, RotateCcw, Shuffle, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CATEGORIES, CATEGORY_MAP, LANGUAGES, type PriorityTier } from '../data/categories'
 import { shuffleFisherYates } from '../lib/exam'
 import { computeLineMatchScore, isDueForReview } from '../lib/srs'
@@ -48,7 +48,14 @@ export function PracticeWorkspace({
   const [catalogOpen, setCatalogOpen] = useState(false)
   const [catalogSearch, setCatalogSearch] = useState('')
 
-  useEffect(() => {
+  // Sync filters when the parent requests a new category or bumps the nav nonce.
+  // Render-time guarded adjustment (React "adjusting state when a prop changes").
+  const [prevNavKey, setPrevNavKey] = useState(
+    () => `${initialCategoryFilter}\u0000${navigationNonce}`,
+  )
+  const navKey = `${initialCategoryFilter}\u0000${navigationNonce}`
+  if (navKey !== prevNavKey) {
+    setPrevNavKey(navKey)
     setCategoryFilter(initialCategoryFilter)
     if (navigationNonce > 0) {
       setTrackFilter('all')
@@ -57,7 +64,7 @@ export function PracticeWorkspace({
       setLanguageFilter('all')
       setShuffledIds(null)
     }
-  }, [initialCategoryFilter, navigationNonce])
+  }
 
   const filteredSnippets = useMemo(() => {
     const base = snippets.filter((s) => {
@@ -106,20 +113,23 @@ export function PracticeWorkspace({
     initialSnippetId ?? filteredSnippets[0]?.id ?? null,
   )
 
-  useEffect(() => {
+  // Keep activeId in sync with an externally requested snippet (render-time guard).
+  const [prevInitialSnippetId, setPrevInitialSnippetId] =
+    useState(initialSnippetId)
+  if (initialSnippetId !== prevInitialSnippetId) {
+    setPrevInitialSnippetId(initialSnippetId)
     if (initialSnippetId) {
       setActiveId(initialSnippetId)
     }
-  }, [initialSnippetId])
+  }
 
-  useEffect(() => {
-    if (
-      filteredSnippets.length > 0 &&
-      (!activeId || !filteredSnippets.some((s) => s.id === activeId))
-    ) {
-      setActiveId(filteredSnippets[0].id)
-    }
-  }, [filteredSnippets, activeId])
+  // Fall back to the first filtered snippet when the active one is filtered out.
+  if (
+    filteredSnippets.length > 0 &&
+    (!activeId || !filteredSnippets.some((s) => s.id === activeId))
+  ) {
+    setActiveId(filteredSnippets[0].id)
+  }
 
   const activeIndex =
     filteredSnippets.length === 0
@@ -138,8 +148,12 @@ export function PracticeWorkspace({
   const [noteSavedFlag, setNoteSavedFlag] = useState(false)
   const [ratedThisRound, setRatedThisRound] = useState<SelfRating | null>(null)
 
-  useEffect(() => {
-    if (!activeSnippet) return
+  // Reset per-snippet answer state during render when the active snippet changes.
+  // Guarded adjustment (React "adjusting state when a prop changes" pattern) avoids
+  // an effect-driven cascading re-render.
+  const [prevSnippetId, setPrevSnippetId] = useState<string | null>(null)
+  if (activeSnippet && activeSnippet.id !== prevSnippetId) {
+    setPrevSnippetId(activeSnippet.id)
     setSelectedLines([])
     setSelectedCategory('')
     setHintsShown(0)
@@ -147,7 +161,7 @@ export function PracticeWorkspace({
     setRatedThisRound(null)
     setNoteSavedFlag(false)
     setNotesDraft(progress[activeSnippet.id]?.notes ?? '')
-  }, [activeSnippet?.id])
+  }
 
   const hasActiveFilter =
     trackFilter !== 'all' ||
@@ -184,24 +198,27 @@ export function PracticeWorkspace({
     setRatedThisRound(null)
   }
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (filteredSnippets.length === 0) return
     const nextIdx = (activeIndex + 1) % filteredSnippets.length
     setActiveId(filteredSnippets[nextIdx].id)
-  }
+  }, [filteredSnippets, activeIndex])
 
-  const handlePrev = () => {
+  const handlePrev = useCallback(() => {
     if (filteredSnippets.length === 0) return
     const prevIdx =
       (activeIndex - 1 + filteredSnippets.length) % filteredSnippets.length
     setActiveId(filteredSnippets[prevIdx].id)
-  }
+  }, [filteredSnippets, activeIndex])
 
-  const handleRate = (rating: SelfRating) => {
-    if (!activeSnippet || ratedThisRound !== null) return
-    recordAttempt(activeSnippet.id, rating, notesDraft)
-    setRatedThisRound(rating)
-  }
+  const handleRate = useCallback(
+    (rating: SelfRating) => {
+      if (!activeSnippet || ratedThisRound !== null) return
+      recordAttempt(activeSnippet.id, rating, notesDraft)
+      setRatedThisRound(rating)
+    },
+    [activeSnippet, ratedThisRound, recordAttempt, notesDraft],
+  )
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -240,7 +257,7 @@ export function PracticeWorkspace({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeSnippet, revealed, filteredSnippets, activeIndex, notesDraft, ratedThisRound])
+  }, [activeSnippet, revealed, handlePrev, handleNext, handleRate, ratedThisRound])
 
   const catalogItems = useMemo(() => {
     const q = catalogSearch.trim().toLowerCase()

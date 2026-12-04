@@ -42,7 +42,7 @@ export function MockInterviewView({
   const [endAtMs, setEndAtMs] = useState<number | null>(null)
   const [sessionDurationLimitSec, setSessionDurationLimitSec] = useState(15 * 60)
   const [secondsLeft, setSecondsLeft] = useState(0)
-  const [itemStartTime, setItemStartTime] = useState(Date.now())
+  const [itemStartTime, setItemStartTime] = useState(() => Date.now())
   const [confirmEarlyFinish, setConfirmEarlyFinish] = useState(false)
 
   const [answers, setAnswers] = useState<Record<string, AnswerDraft>>({})
@@ -58,13 +58,15 @@ export function MockInterviewView({
   const currentSnippet = sessionSnippets[currentIdx] ?? null
 
   const answersRef = useRef(answers)
-  answersRef.current = answers
   const itemStartRef = useRef(itemStartTime)
-  itemStartRef.current = itemStartTime
   const currentSnippetRef = useRef(currentSnippet)
-  currentSnippetRef.current = currentSnippet
   const sessionSnippetsRef = useRef(sessionSnippets)
-  sessionSnippetsRef.current = sessionSnippets
+  useEffect(() => {
+    answersRef.current = answers
+    itemStartRef.current = itemStartTime
+    currentSnippetRef.current = currentSnippet
+    sessionSnippetsRef.current = sessionSnippets
+  }, [answers, itemStartTime, currentSnippet, sessionSnippets])
 
   useEffect(() => {
     onRunningChange?.(phase === 'running')
