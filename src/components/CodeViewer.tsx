@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ThemedToken } from 'shiki'
+import { useT } from '../i18n'
 import { tokenizeCode } from '../lib/highlighter'
 
 interface CodeViewerProps {
@@ -25,6 +26,7 @@ export function CodeViewer({
   showReveal = false,
   fontSize = 'base',
 }: CodeViewerProps) {
+  const { t } = useT()
   const [tokenized, setTokenized] = useState<{
     key: string
     lines: ThemedToken[][]
@@ -126,7 +128,7 @@ export function CodeViewer({
         aria-multiselectable={interactive && !showReveal ? true : undefined}
         aria-label={
           interactive && !showReveal
-            ? 'Строки исходного кода для выбора уязвимости'
+            ? t.codeViewer.selectAria
             : undefined
         }
         className={`overflow-x-auto py-3 ${textSizeClass}`}
@@ -221,14 +223,14 @@ export function CodeViewer({
           <span className="uppercase tracking-wider text-muted">
             {languageLabel ?? language}
           </span>
-          <span>{rawLines.length} строк</span>
+          <span>{rawLines.length} {t.common.lines}</span>
           {interactive &&
             (selectedLines.length > 0 ? (
               <span className="text-accent">
-                Отмечено: {selectedLines.map((l) => `L${l}`).join(', ')}
+                {t.codeViewer.marked} {selectedLines.map((l) => `L${l}`).join(', ')}
               </span>
             ) : (
-              <span>Клик — отметить строку · Shift+клик — диапазон</span>
+              <span>{t.codeViewer.clickHint}</span>
             ))}
         </div>
 
@@ -239,7 +241,7 @@ export function CodeViewer({
               onClick={() => onChangeSelectedLines([])}
               className="text-muted underline decoration-line-strong underline-offset-4 hover:text-fg"
             >
-              Снять выделение (Esc)
+              {t.codeViewer.clearEsc}
             </button>
           )}
           <button
@@ -247,8 +249,8 @@ export function CodeViewer({
             onClick={handleCopy}
             aria-label={
               selectedLines.length > 0
-                ? `Копировать выделенные строки (${selectedLines.length})`
-                : 'Копировать весь код'
+                ? `${t.codeViewer.copySelectedLines} (${selectedLines.length})`
+                : t.codeViewer.copyAll
             }
             aria-live="polite"
             className={`border px-2 py-0.5 text-[11px] transition ${
@@ -258,10 +260,10 @@ export function CodeViewer({
             }`}
           >
             {copied
-              ? 'Скопировано'
+              ? t.common.copied
               : selectedLines.length > 0
-                ? `Копировать выделенное (${selectedLines.length})`
-                : 'Копировать код'}
+                ? `${t.codeViewer.copySelected} (${selectedLines.length})`
+                : t.codeViewer.copyCode}
           </button>
         </div>
       </div>

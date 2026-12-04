@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CATEGORIES } from '../data/categories'
+import { localizeCategory, useT } from '../i18n'
 import type { CategoryId } from '../types/domain'
 
 interface CategoryPickerProps {
@@ -14,11 +15,16 @@ export function CategoryPicker({
   onChange,
   disabled = false,
 }: CategoryPickerProps) {
+  const { t, locale } = useT()
   const [query, setQuery] = useState('')
 
   const indexedCategories = useMemo(
-    () => CATEGORIES.map((cat, idx) => ({ cat, num: String(idx + 1).padStart(2, '0') })),
-    [],
+    () =>
+      CATEGORIES.map((cat, idx) => ({
+        cat: localizeCategory(cat, locale),
+        num: String(idx + 1).padStart(2, '0'),
+      })),
+    [locale],
   )
 
   const filtered = useMemo(() => {
@@ -46,7 +52,7 @@ export function CategoryPicker({
               : 'border-line bg-surface text-muted hover:border-line-strong hover:text-fg'
           }`}
         >
-          {value === 'safe' ? '✓ Код безопасен (выбрано)' : 'Отметить как безопасный код'}
+          {value === 'safe' ? t.categoryPicker.safeSelected : t.categoryPicker.markSafe}
         </button>
 
         {value && !disabled && (
@@ -55,7 +61,7 @@ export function CategoryPicker({
             onClick={() => onChange('')}
             className="text-[11px] text-dim underline decoration-line-strong underline-offset-4 hover:text-fg"
           >
-            Сбросить
+            {t.common.reset}
           </button>
         )}
       </div>
@@ -67,20 +73,20 @@ export function CategoryPicker({
           value={query}
           disabled={disabled}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Фильтр по классу уязвимости или API"
-          placeholder="Фильтр по классу или API (ssrf, gorm, jwt)…"
+          aria-label={t.categoryPicker.filterAria}
+          placeholder={t.categoryPicker.filterPlaceholder}
           className="w-full border border-line bg-input py-1.5 pr-3 pl-8 text-xs text-fg placeholder:text-faint outline-none focus:border-accent disabled:opacity-50"
         />
       </div>
 
       <div
         role="listbox"
-        aria-label="Список классов уязвимостей"
+        aria-label={t.categoryPicker.listAria}
         className="max-h-48 overflow-y-auto border border-line bg-canvas divide-y divide-line-faint"
       >
         {filtered.length === 0 ? (
           <div className="px-3 py-4 text-center text-xs text-faint">
-            Ничего не найдено
+            {t.categoryPicker.nothingFound}
           </div>
         ) : (
           filtered.map(({ cat, num }) => {

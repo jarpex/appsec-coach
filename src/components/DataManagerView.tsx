@@ -1,31 +1,33 @@
 import { useState } from 'react'
 import { LANGUAGES } from '../data/categories'
+import { useT } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 import { JsonCodeEditor } from './JsonCodeEditor'
 
 const SNIPPET_TEMPLATE = `[
   {
     "id": "go-sqli-order-01",
-    "title": "Сортировка в GORM без белого списка",
+    "title": "Sorting in GORM without a whitelist",
     "language": "go",
     "category": "sqli",
     "difficulty": "middle",
     "tags": ["p0-track", "gorm"],
     "isVulnerable": true,
     "vulnerableLines": [4],
-    "code": "func ListAds(db *gorm.DB, sortBy string) ([]Ad, error) {\\n\\tvar ads []Ad\\n\\t// Небезопасная подстановка колонки\\n\\terr := db.Order(sortBy).Find(&ads).Error\\n\\treturn ads, err\\n}",
-    "hints": ["Обратите внимание на аргумент db.Order(...)"],
+    "code": "func ListAds(db *gorm.DB, sortBy string) ([]Ad, error) {\\n\\tvar ads []Ad\\n\\t// Unsafe column substitution\\n\\terr := db.Order(sortBy).Find(&ads).Error\\n\\treturn ads, err\\n}",
+    "hints": ["Look at the db.Order(...) argument"],
     "explanation": {
-      "rootCause": "GORM Order() не параметризует имена колонок и направление сортировки.",
-      "exploitation": "Передача payload в sortBy позволяет выполнить blind SQLi.",
+      "rootCause": "GORM Order() does not parameterize column names or sort direction.",
+      "exploitation": "Passing a payload in sortBy allows blind SQLi.",
       "fixCode": "allowed := map[string]string{\\"price\\": \\"price asc\\", \\"date\\": \\"created_at desc\\"}\\norderExpr, ok := allowed[sortBy]\\nif !ok { orderExpr = \\"created_at desc\\" }\\ndb.Order(orderExpr).Find(&ads)",
-      "fixNotes": "Используйте строгий whitelist (map) допустимых значений сортировки.",
-      "interviewChecklist": ["Объяснить, почему prepare statements не работают для имён колонок", "Предложить whitelist"]
+      "fixNotes": "Use a strict whitelist (map) of allowed sort values.",
+      "interviewChecklist": ["Explain why prepare statements do not work for column names", "Propose a whitelist"]
     }
   }
 ]`
 
 export function DataManagerView() {
+  const { t } = useT()
   const progress = useAppStore((s) => s.progress)
   const mockHistory = useAppStore((s) => s.mockHistory)
   const customSnippets = useAppStore((s) => s.customSnippets)
@@ -50,11 +52,11 @@ export function DataManagerView() {
   const handleImportSnippets = () => {
     const res = importCustomSnippets(snippetJson)
     if (res.error) {
-      setSnippetStatus({ ok: false, text: `Ошибка схемы: ${res.error}` })
+      setSnippetStatus({ ok: false, text: `${t.dataManager.schemaError}: ${res.error}` })
     } else {
       setSnippetStatus({
         ok: true,
-        text: `Добавлено: ${res.added}, обновлено: ${res.updated}.`,
+        text: `${t.dataManager.addedUpdated}: ${res.added}, ${t.dataManager.updated}: ${res.updated}.`,
       })
       setSnippetJson('')
     }
@@ -79,8 +81,8 @@ export function DataManagerView() {
       const res = importBackup(String(reader.result ?? ''))
       setBackupStatus(
         res.ok
-          ? { ok: true, text: 'Данные восстановлены в localStorage.' }
-          : { ok: false, text: `Ошибка импорта: ${res.error}` },
+          ? { ok: true, text: t.dataManager.restored }
+          : { ok: false, text: `${t.dataManager.importError}: ${res.error}` },
       )
     }
     reader.readAsText(file)
@@ -95,13 +97,13 @@ export function DataManagerView() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-                Загрузка пользовательских примеров
+                {t.dataManager.importSubtitle}
               </div>
               <h1 className="mt-1 text-lg font-semibold tracking-tight text-fg">
-                Импорт сниппетов (JSON)
+                {t.dataManager.importTitle}
               </h1>
               <p className="mt-1 text-xs text-dim">
-                Схема и границы номеров строк проверяются через Zod при загрузке.
+                {t.dataManager.schemaNote}
               </p>
             </div>
             <button
@@ -109,7 +111,7 @@ export function DataManagerView() {
               onClick={() => setSnippetJson(SNIPPET_TEMPLATE)}
               className="border border-line-strong bg-surface px-3 py-1.5 text-xs text-fg-soft hover:border-accent"
             >
-              Вставить шаблон
+              {t.dataManager.insertTemplate}
             </button>
           </div>
 
@@ -117,8 +119,8 @@ export function DataManagerView() {
             rows={12}
             value={snippetJson}
             onChange={setSnippetJson}
-            placeholder="Вставьте JSON-массив сниппетов…"
-            ariaLabel="JSON-массив пользовательских сниппетов"
+            placeholder={t.dataManager.snippetJsonPlaceholder}
+            ariaLabel={t.dataManager.snippetJsonAria}
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -128,7 +130,7 @@ export function DataManagerView() {
               disabled={!snippetJson.trim()}
               className="bg-accent px-5 py-2 text-xs font-semibold uppercase tracking-wider text-canvas hover:bg-accent-hover disabled:bg-line disabled:text-faint"
             >
-              Проверить и добавить
+              {t.dataManager.checkAndAdd}
             </button>
 
             {snippetStatus && (
@@ -148,11 +150,11 @@ export function DataManagerView() {
         {/* Uploaded Snippets Table */}
         <div>
           <div className="bg-surface-2 px-6 py-2.5 font-mono text-[11px] uppercase tracking-wider text-dim tabular-nums">
-            Пользовательские сниппеты ({customSnippets.length})
+            {t.dataManager.customSnippets} ({customSnippets.length})
           </div>
           {customSnippets.length === 0 ? (
             <div className="px-6 py-6 text-xs text-faint">
-              Пока используются только встроенные стартовые кейсы.
+              {t.dataManager.onlyBuiltin}
             </div>
           ) : (
             <div className="divide-y divide-line">
@@ -186,17 +188,17 @@ export function DataManagerView() {
                             setConfirmDeleteId(null)
                           }}
                           className="font-mono text-[11px] font-semibold text-coral hover:underline"
-                          aria-label={`Подтвердить удаление ${s.title}`}
+                          aria-label={`${t.common.yes} — ${s.title}`}
                         >
-                          Да
+                          {t.common.yes}
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
                           className="font-mono text-[11px] text-dim hover:text-fg"
-                          aria-label="Отменить удаление"
+                          aria-label={t.common.cancel}
                         >
-                          Нет
+                          {t.common.no}
                         </button>
                       </div>
                     ) : (
@@ -204,9 +206,9 @@ export function DataManagerView() {
                         type="button"
                         onClick={() => setConfirmDeleteId(s.id)}
                         className="text-xs text-coral hover:underline"
-                        aria-label={`Удалить сниппет ${s.title}`}
+                        aria-label={`${t.common.delete} — ${s.title}`}
                       >
-                        Удалить
+                        {t.common.delete}
                       </button>
                     )}
                   </div>
@@ -221,22 +223,22 @@ export function DataManagerView() {
       <div className="divide-y divide-line lg:col-span-5">
         <div className="p-6 space-y-4">
           <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-            Состояние localStorage
+            {t.dataManager.localStorageState}
           </div>
 
           <div className="border border-line divide-y divide-line font-mono text-xs tabular-nums">
             <div className="flex items-center justify-between px-3.5 py-2.5">
-              <span className="text-muted">Изучено / в прогрессе</span>
+              <span className="text-muted">{t.dataManager.studiedInProgress}</span>
               <span className="text-fg">
                 {Object.keys(progress).length}
               </span>
             </div>
             <div className="flex items-center justify-between px-3.5 py-2.5">
-              <span className="text-muted">Загружено вручную</span>
+              <span className="text-muted">{t.dataManager.loadedManually}</span>
               <span className="text-fg">{customSnippets.length}</span>
             </div>
             <div className="flex items-center justify-between px-3.5 py-2.5">
-              <span className="text-muted">Записей экзаменов</span>
+              <span className="text-muted">{t.dataManager.examRecords}</span>
               <span className="text-fg">{mockHistory.length}</span>
             </div>
           </div>
@@ -244,11 +246,10 @@ export function DataManagerView() {
 
         <div className="p-6 space-y-3">
           <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-            Резервная копия
+            {t.dataManager.backup}
           </div>
           <p className="text-xs leading-relaxed text-dim">
-            Экспортируйте JSON, чтобы сохранить прогресс, заметки и загруженные
-            сниппеты при смене браузера или очистке кэша.
+            {t.dataManager.backupDesc}
           </p>
 
           <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
@@ -257,11 +258,11 @@ export function DataManagerView() {
               onClick={handleDownloadBackup}
               className="border border-line-strong bg-surface px-4 py-2.5 text-xs font-medium text-fg transition hover:border-accent"
             >
-              Экспорт .json
+              {t.dataManager.exportJson}
             </button>
 
             <label className="flex cursor-pointer items-center justify-center border border-line-strong bg-surface px-4 py-2.5 text-xs font-medium text-accent transition hover:border-accent">
-              Импорт .json
+              {t.dataManager.importJson}
               <input
                 type="file"
                 accept=".json,application/json"
@@ -288,7 +289,7 @@ export function DataManagerView() {
 
         <div className="p-6 space-y-3">
           <div className="font-mono text-[11px] uppercase tracking-wider text-coral">
-            Сброс данных
+            {t.dataManager.resetData}
           </div>
           {!confirmReset ? (
             <button
@@ -296,7 +297,7 @@ export function DataManagerView() {
               onClick={() => setConfirmReset(true)}
               className="border border-coral/40 bg-canvas px-4 py-2 text-xs text-coral hover:bg-coral/10"
             >
-              Очистить прогресс и историю
+              {t.dataManager.clearProgress}
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
@@ -308,14 +309,14 @@ export function DataManagerView() {
                 }}
                 className="bg-coral px-4 py-2 text-xs font-semibold text-canvas"
               >
-                Подтвердить сброс
+                {t.dataManager.confirmReset}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
                 className="border border-line-strong px-3 py-2 text-xs text-muted hover:text-fg"
               >
-                Отмена
+                {t.common.cancel}
               </button>
             </div>
           )}

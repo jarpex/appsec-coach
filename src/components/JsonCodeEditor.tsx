@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ThemedToken } from 'shiki'
+import { useT } from '../i18n'
 import { tokenizeCode } from '../lib/highlighter'
 
 interface JsonCodeEditorProps {
@@ -13,10 +14,13 @@ interface JsonCodeEditorProps {
 export function JsonCodeEditor({
   value,
   onChange,
-  placeholder = 'Вставьте JSON-массив сниппетов…',
-  ariaLabel = 'Редактор JSON сниппетов',
+  placeholder,
+  ariaLabel,
   rows = 12,
 }: JsonCodeEditorProps) {
+  const { t } = useT()
+  const resolvedPlaceholder = placeholder ?? t.jsonEditor.placeholder
+  const resolvedAriaLabel = ariaLabel ?? t.jsonEditor.ariaLabel
   const [tokenized, setTokenized] = useState<{
     key: string
     lines: ThemedToken[][]
@@ -43,17 +47,17 @@ export function JsonCodeEditor({
 
   const jsonCheck = useMemo(() => {
     const trimmed = value.trim()
-    if (!trimmed) return { status: 'empty' as const, message: 'Ожидание ввода JSON' }
+    if (!trimmed) return { status: 'empty' as const, message: t.jsonEditor.waiting }
     try {
       JSON.parse(trimmed)
-      return { status: 'valid' as const, message: 'Синтаксис JSON валиден' }
+      return { status: 'valid' as const, message: t.jsonEditor.valid }
     } catch (err) {
       return {
         status: 'invalid' as const,
-        message: err instanceof Error ? err.message : 'Ошибка синтаксиса JSON',
+        message: err instanceof Error ? err.message : t.jsonEditor.invalid,
       }
     }
-  }, [value])
+  }, [value, t])
 
   const rawLines = useMemo(() => (value ? value.split('\n') : ['']), [value])
   const minHeightPx = rows * 24 + 28
@@ -103,7 +107,7 @@ export function JsonCodeEditor({
               )
             })
           ) : (
-            <span className="text-faint">{placeholder}</span>
+            <span className="text-faint">{resolvedPlaceholder}</span>
           )}
         </pre>
 
@@ -112,7 +116,7 @@ export function JsonCodeEditor({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onScroll={syncScroll}
-          aria-label={ariaLabel}
+          aria-label={resolvedAriaLabel}
           aria-invalid={jsonCheck.status === 'invalid'}
           spellCheck={false}
           wrap="off"
@@ -137,14 +141,14 @@ export function JsonCodeEditor({
         </div>
 
         <div className="flex items-center gap-3 text-dim">
-          <span>{rawLines.length} строк</span>
+          <span>{rawLines.length} {t.common.lines}</span>
           {jsonCheck.status === 'valid' && (
             <button
               type="button"
               onClick={handleFormat}
               className="border border-line-strong bg-canvas px-2 py-0.5 text-[11px] text-fg-soft transition hover:border-accent hover:text-accent"
             >
-              Форматировать JSON
+              {t.jsonEditor.format}
             </button>
           )}
         </div>

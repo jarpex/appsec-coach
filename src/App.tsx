@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { PracticeWorkspace } from './components/PracticeWorkspace'
 import { SAFE_EXAM_SNIPPETS, STARTER_SNIPPETS } from './data/sampleSnippets'
+import { useT, useLocaleStore } from './i18n'
 import { useAppStore } from './store/useAppStore'
 import type { CategoryId } from './types/domain'
 
@@ -23,14 +24,17 @@ const DataManagerView = lazy(() =>
 )
 
 function PanelFallback() {
+  const { t } = useT()
   return (
-    <div className="p-12 text-center text-sm text-dim">Загрузка…</div>
+    <div className="p-12 text-center text-sm text-dim">{t.common.loading}</div>
   )
 }
 
 type TabId = 'practice' | 'dashboard' | 'mock' | 'data'
 
 export function App() {
+  const { t, locale } = useT()
+  const setLocale = useLocaleStore((s) => s.setLocale)
   const [tab, setTab] = useState<TabId>('practice')
   const [practiceCategory, setPracticeCategory] = useState<CategoryId | 'all'>('all')
   const [practiceNavNonce, setPracticeNavNonce] = useState(0)
@@ -59,10 +63,10 @@ export function App() {
   }, [allSnippets])
 
   const navItems: Array<{ id: TabId; num: string; label: string }> = [
-    { id: 'practice', num: '01', label: 'Тренировка' },
-    { id: 'dashboard', num: '02', label: 'Реестр тем' },
-    { id: 'mock', num: '03', label: 'Экзамен' },
-    { id: 'data', num: '04', label: 'База и бэкап' },
+    { id: 'practice', num: '01', label: t.app.tabPractice },
+    { id: 'dashboard', num: '02', label: t.app.tabDashboard },
+    { id: 'mock', num: '03', label: t.app.tabMock },
+    { id: 'data', num: '04', label: t.app.tabData },
   ]
 
   return (
@@ -79,7 +83,7 @@ export function App() {
 
           {/* Navigation */}
           <nav
-            aria-label="Основная навигация"
+            aria-label={t.app.navLabel}
             role="tablist"
             className="grid grid-cols-2 divide-x divide-y divide-line border-t border-line sm:grid-cols-4 sm:divide-y-0 lg:col-span-6 lg:border-t-0"
           >
@@ -111,8 +115,8 @@ export function App() {
                   {item.id === 'mock' && examRunning && (
                     <span
                       className="ml-auto inline-block h-2 w-2 bg-accent"
-                      title="Идёт экзамен"
-                      aria-label="Идёт активная экзаменационная сессия"
+                      title={t.app.examRunningTitle}
+                      aria-label={t.app.examRunningAria}
                     />
                   )}
                   {active && (
@@ -134,7 +138,7 @@ export function App() {
                 })
               }
               className="flex items-center gap-2 text-left"
-              title="Скрывать название кейса и класс уязвимости до проверки ответа"
+              title={t.app.blindModeTitle}
             >
               <span
                 className={`inline-block h-2 w-2 ${
@@ -142,12 +146,35 @@ export function App() {
                 }`}
               />
               <span className="text-muted hover:text-fg">
-                Слепой режим
+                {t.app.blindMode}
               </span>
               <span className="font-mono text-[11px] text-dim">
-                {settings.hideCategoryInPractice ? 'ВКЛ' : 'ВЫКЛ'}
+                {settings.hideCategoryInPractice ? t.app.on : t.app.off}
               </span>
             </button>
+
+            {/* Locale switch */}
+            <div
+              role="group"
+              aria-label={t.app.localeLabel}
+              className="flex border border-line bg-surface-2 text-[11px]"
+            >
+              {(['ru', 'en'] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={locale === code}
+                  onClick={() => setLocale(code)}
+                  className={`px-2 py-1 font-mono uppercase transition ${
+                    locale === code
+                      ? 'bg-accent font-semibold text-canvas'
+                      : 'text-muted hover:text-fg'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
           </div>
         </header>
 

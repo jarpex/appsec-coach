@@ -1,9 +1,11 @@
 import { Check, Copy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CATEGORIES, LANGUAGES, type CategoryMeta } from '../data/categories'
+import { localizeCategory, useT } from '../i18n'
 import { isDueForReview } from '../lib/srs'
 import { useAppStore } from '../store/useAppStore'
 import type { CategoryId, LanguageId, Snippet } from '../types/domain'
+import type { Dict } from '../i18n/ru'
 
 interface DashboardViewProps {
   snippets: Snippet[]
@@ -21,8 +23,8 @@ interface RegistryRow {
   langsPresent: LanguageId[]
 }
 
-function formatRegistryForCopy(rows: RegistryRow[]): string {
-  const header = `Реестр тем AppSec (${rows.length}):`
+function formatRegistryForCopy(rows: RegistryRow[], t: Dict): string {
+  const header = `${t.dashboard.registryHeader} (${rows.length}):`
   const lines = rows.map(({ num, cat, catSnippets, catMastered }) => {
     const langCounts = new Map<LanguageId, number>()
     for (const s of catSnippets) {
@@ -33,7 +35,7 @@ function formatRegistryForCopy(rows: RegistryRow[]): string {
         ? Array.from(langCounts.entries())
             .map(([lang, count]) => `${LANGUAGES[lang].label} (${count})`)
             .join(', ')
-        : 'нет сниппетов'
+        : t.dashboard.noSnippets
 
     const pct =
       catSnippets.length > 0
@@ -42,10 +44,10 @@ function formatRegistryForCopy(rows: RegistryRow[]): string {
 
     return [
       `${num}. [${cat.priorityTier}] ${cat.name} (${cat.shortName})`,
-      `   Описание: ${cat.description}`,
-      `   Паттерны и API: ${cat.typicalApis.join(', ')}`,
-      `   Языки: ${langsSummary}`,
-      `   Покрытие: ${catMastered} / ${catSnippets.length}${pct}`,
+      `   ${t.dashboard.description}: ${cat.description}`,
+      `   ${t.dashboard.patterns}: ${cat.typicalApis.join(', ')}`,
+      `   ${t.dashboard.languages}: ${langsSummary}`,
+      `   ${t.dashboard.coverage}: ${catMastered} / ${catSnippets.length}${pct}`,
     ].join('\n')
   })
 
@@ -57,6 +59,7 @@ export function DashboardView({
   onStartPractice,
   onStartMock,
 }: DashboardViewProps) {
+  const { t, locale } = useT()
   const progress = useAppStore((s) => s.progress)
   const mockHistory = useAppStore((s) => s.mockHistory)
   const [filter, setFilter] = useState<RegistryFilter>('all')
@@ -80,7 +83,7 @@ export function DashboardView({
       const langsPresent = Array.from(new Set(catSnippets.map((s) => s.language)))
       return {
         num: String(idx + 1).padStart(2, '0'),
-        cat,
+        cat: localizeCategory(cat, locale),
         catSnippets,
         catMastered,
         langsPresent,
@@ -91,7 +94,7 @@ export function DashboardView({
       if (filter === 'p2-track') return row.cat.priorityTier === 'P2'
       return true
     })
-  }, [snippets, progress, filter])
+  }, [snippets, progress, filter, locale])
 
   return (
     <div>
@@ -99,44 +102,44 @@ export function DashboardView({
       <div className="grid grid-cols-2 border-b border-line divide-x divide-y divide-line lg:grid-cols-4 lg:divide-y-0">
         <div className="p-5">
           <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-            01 · База сниппетов
+            01 · {t.dashboard.kpi1}
           </div>
           <div className="mt-2 font-mono text-3xl font-semibold text-fg tabular-nums">
             {totalSnippets}
           </div>
           <div className="mt-1 text-xs text-dim tabular-nums">
-            Покрыто {coveredCategories} из {CATEGORIES.length} тем
+            {t.dashboard.kpi1sub} {coveredCategories} {t.dashboard.kpi1tail} {CATEGORIES.length}
           </div>
         </div>
 
         <div className="p-5">
           <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-            02 · К повторению
+            02 · {t.dashboard.kpi2}
           </div>
           <div className="mt-2 font-mono text-3xl font-semibold text-accent tabular-nums">
             {dueCount}
           </div>
           <div className="mt-1 text-xs text-dim">
-            Очередь SRS на сегодня
+            {t.dashboard.kpi2sub}
           </div>
         </div>
 
         <div className="p-5">
           <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-            03 · Изучено уверенно
+            03 · {t.dashboard.kpi3}
           </div>
           <div className="mt-2 font-mono text-3xl font-semibold text-mint tabular-nums">
             {masteredCount}
           </div>
           <div className="mt-1 text-xs text-dim tabular-nums">
-            {masteredPct}% от текущей базы
+            {masteredPct}% {t.dashboard.kpi3sub}
           </div>
         </div>
 
         <div className="flex flex-col justify-between p-5">
           <div>
             <div className="font-mono text-[11px] uppercase tracking-wider text-dim">
-              04 · Экзамены
+              04 · {t.dashboard.kpi4}
             </div>
             <div className="mt-2 font-mono text-3xl font-semibold text-fg tabular-nums">
               {mockHistory.length}
@@ -147,7 +150,7 @@ export function DashboardView({
             onClick={onStartMock}
             className="mt-1 w-fit text-xs font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover"
           >
-            Начать симуляцию →
+            {t.dashboard.startSimulation}
           </button>
         </div>
       </div>
@@ -156,25 +159,25 @@ export function DashboardView({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface-2 px-5 py-3.5">
         <div>
           <h1 className="text-canvas font-semibold tracking-tight text-fg">
-            Реестр тем AppSec-собеседования
+            {t.dashboard.registryTitle}
           </h1>
           <p className="mt-0.5 text-xs text-dim">
-            {CATEGORIES.length} классов уязвимостей ·{' '}
+            {CATEGORIES.length} {t.dashboard.classesCount}{' '}
             <span className="text-accent">P0 SHORT TRACK</span> (Go/Python + PHP/JS),{' '}
-            <span className="text-fg-soft">P1</span> (вторая очередь),{' '}
-            <span className="text-dim">P2</span> (дополнительно)
+            <span className="text-fg-soft">P1</span> ({t.dashboard.p1note}),{' '}
+            <span className="text-dim">P2</span> ({t.dashboard.p2note})
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="group"
-            aria-label="Фильтр тем по приоритету"
+            aria-label={t.dashboard.colClass}
             className="flex border border-line bg-canvas text-xs"
           >
             {(
               [
-                ['all', `Все ${CATEGORIES.length}`],
+                ['all', `${t.dashboard.allCount} ${CATEGORIES.length}`],
                 ['p0-track', 'Short Track · P0'],
                 ['p1-track', 'P1'],
                 ['p2-track', 'P2'],
@@ -198,9 +201,9 @@ export function DashboardView({
 
           <button
             type="button"
-            aria-label="Копировать отфильтрованный перечень тем в буфер обмена"
+            aria-label={t.dashboard.copyList}
             onClick={async () => {
-              const text = formatRegistryForCopy(rows)
+              const text = formatRegistryForCopy(rows, t)
               await navigator.clipboard.writeText(text)
               setCopied(true)
               window.setTimeout(() => setCopied(false), 1800)
@@ -212,13 +215,13 @@ export function DashboardView({
               <>
                 <Check className="h-3.5 w-3.5 text-mint" />
                 <span role="status" className="text-mint">
-                  Скопировано
+                  {t.dashboard.copiedToast}
                 </span>
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5 text-muted" />
-                <span>Копировать список</span>
+                <span>{t.dashboard.copyList}</span>
               </>
             )}
           </button>
@@ -228,7 +231,7 @@ export function DashboardView({
             onClick={() => onStartPractice('all')}
             className="bg-accent px-3.5 py-1.5 text-xs font-semibold text-canvas hover:bg-accent-hover"
           >
-            Тренировать все →
+            {t.dashboard.trainAll}
           </button>
         </div>
       </div>
@@ -236,17 +239,17 @@ export function DashboardView({
       {/* Swiss Grid Table Header */}
       <div className="hidden border-b border-line bg-canvas font-mono text-[11px] uppercase tracking-wider text-faint md:grid md:grid-cols-12 md:divide-x md:divide-line">
         <div className="px-4 py-2.5 md:col-span-1">№</div>
-        <div className="px-4 py-2.5 md:col-span-4">Класс уязвимости</div>
-        <div className="px-4 py-2.5 md:col-span-3">Характерные API и паттерны</div>
-        <div className="px-4 py-2.5 md:col-span-2">Покрытие</div>
-        <div className="px-4 py-2.5 md:col-span-2">Кейсы</div>
+        <div className="px-4 py-2.5 md:col-span-4">{t.dashboard.colClass}</div>
+        <div className="px-4 py-2.5 md:col-span-3">{t.dashboard.colApis}</div>
+        <div className="px-4 py-2.5 md:col-span-2">{t.dashboard.colCoverage}</div>
+        <div className="px-4 py-2.5 md:col-span-2">{t.dashboard.colCases}</div>
       </div>
 
       {/* Registry Rows */}
       <div className="divide-y divide-line select-text">
         {rows.length === 0 ? (
           <div className="p-10 text-center text-xs text-faint">
-            Нет тем по выбранному фильтру.
+            {t.dashboard.noTopics}
           </div>
         ) : (
           rows.map(({ num, cat, catSnippets, catMastered, langsPresent }) => {
@@ -317,7 +320,7 @@ export function DashboardView({
                       onClick={() => onStartPractice(cat.id)}
                       className="whitespace-nowrap text-xs font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover"
                     >
-                      Открыть →
+                      {t.dashboard.open}
                     </button>
                   ) : (
                     <span className="font-mono text-xs text-line-strong">—</span>
