@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { PracticeWorkspace } from './components/PracticeWorkspace'
 import { SAFE_EXAM_SNIPPETS, STARTER_SNIPPETS } from './data/sampleSnippets'
 import { useT, useLocaleStore } from './i18n'
@@ -36,6 +36,10 @@ type TabId = 'practice' | 'dashboard' | 'mock' | 'data'
 export function App() {
   const { t, locale } = useT()
   const setLocale = useLocaleStore((s) => s.setLocale)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
   const [tab, setTab] = useState<TabId>('practice')
   const [practiceCategory, setPracticeCategory] = useState<CategoryId | 'all'>('all')
   const [practiceNavNonce, setPracticeNavNonce] = useState(0)
