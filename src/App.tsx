@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { PracticeWorkspace } from './components/PracticeWorkspace'
 import { SAFE_EXAM_SNIPPETS, STARTER_SNIPPETS } from './data/sampleSnippets'
 import { useT, useLocaleStore } from './i18n'
+import { useLocalizedSnippets } from './i18n/useLocalizedSnippets'
 import { useAppStore } from './store/useAppStore'
 import type { CategoryId } from './types/domain'
 
@@ -61,6 +62,10 @@ export function App() {
     }
     return Array.from(map.values())
   }, [allSnippets])
+
+  // Localize snippet display fields (title/hints/explanation) for the active locale.
+  const localizedAll = useLocalizedSnippets(allSnippets)
+  const localizedExam = useLocalizedSnippets(examSnippets)
 
   const navItems: Array<{ id: TabId; num: string; label: string }> = [
     { id: 'practice', num: '01', label: t.app.tabPractice },
@@ -187,7 +192,7 @@ export function App() {
             hidden={tab !== 'practice'}
           >
             <PracticeWorkspace
-              snippets={allSnippets}
+              snippets={localizedAll}
               initialCategoryFilter={practiceCategory}
               navigationNonce={practiceNavNonce}
             />
@@ -200,7 +205,7 @@ export function App() {
             >
               <Suspense fallback={<PanelFallback />}>
                 <DashboardView
-                  snippets={allSnippets}
+                  snippets={localizedAll}
                   onStartPractice={(cat = 'all') => {
                     setPracticeCategory(cat)
                     setPracticeNavNonce((n) => n + 1)
@@ -219,7 +224,7 @@ export function App() {
           >
             <Suspense fallback={<PanelFallback />}>
               <MockInterviewView
-                snippets={examSnippets}
+                snippets={localizedExam}
                 onRunningChange={setExamRunning}
               />
             </Suspense>
