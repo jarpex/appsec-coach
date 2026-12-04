@@ -22,7 +22,20 @@ const loaders: Record<string, () => Promise<{ default: SnippetEnMap }>> = {
   xss: () => import('./en/xss'),
   xxe: () => import('./en/xxe'),
   ssti: () => import('./en/ssti'),
+  'jwt-session': () => import('./en/jwtSession'),
+  'open-redirect': () => import('./en/openRedirect'),
   'prototype-pollution': () => import('./en/prototypePollution'),
+  redos: () => import('./en/redos'),
+  'mass-assignment': () => import('./en/massAssignment'),
+  'integer-overflow': () => import('./en/integerOverflow'),
+  'weak-crypto': () => import('./en/weakCrypto'),
+  bfla: () => import('./en/bfla'),
+  'unsafe-ffi': () => import('./en/unsafeFfi'),
+  'prompt-injection': () => import('./en/promptInjection'),
+  'ml-security': () => import('./en/mlSecurity'),
+  'nosql-storage': () => import('./en/nosqlStorage'),
+  'file-upload-media': () => import('./en/fileUploadMedia'),
+  'cors-secrets-reliability': () => import('./en/corsSecretsReliability'),
 }
 
 const AVAILABLE = new Set(Object.keys(loaders))
